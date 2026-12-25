@@ -25,6 +25,32 @@ try:
         K.load(q); raise AssertionError("겹친 id 를 못 잡음")
     except SystemExit as e:
         assert "겹쳐요" in str(e)
+    # 비두: 가짜 서버로(크레딧 안 나감). 첫 확인은 일부러 500 을 내서 다시 묻는지 본다
+    import http.server, threading
+    got = {"post": [], "auth": set(), "get": 0}
+    class Fake(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def say(self, b, code=200):
+            self.send_response(code); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        def do_POST(self):
+            got["auth"].add(self.headers["Authorization"]); got["post"].append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"]))))); self.say(json.dumps({"task_id": "t%d" % len(got["post"])}).encode())
+        def do_GET(self):
+            if self.path == "/v.mp4": return self.say(open(os.path.join(d, "시험.mp4"), "rb").read())
+            got["get"] += 1
+            if got["get"] == 1: return self.say(b"", 500)
+            self.say(json.dumps({"state": "success", "credits": 80, "creations": [{"url": "http://127.0.0.1:%d/v.mp4" % sv.server_port}]}).encode())
+    sv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake); threading.Thread(target=sv.serve_forever, daemon=True).start()
+    env = dict(os.environ, VIDU_API="http://127.0.0.1:%d" % sv.server_port, VIDU_KEY="비밀-abc".encode("ascii", "ignore").decode(), VIDU_WAIT="0.05"); g1, g2 = os.path.join(d, "그림", "01.png"), os.path.join(d, "그림", "02.png")
+    vidu = lambda *a: subprocess.run([sys.executable, os.path.join(HERE, "비두.py")] + list(a), capture_output=True, text=True, env=env)
+    v = os.path.join(d, "뽑음.mp4")
+    r = vidu(v, g1, "--글", "move", "--개", "2", "--계산"); assert "160크레딧" in r.stdout and not got["post"], "계산만"
+    r = vidu(v, g1, "--글", "move", "--개", "4"); assert r.returncode and "한도" in r.stderr and not got["post"], "한도를 넘으면 안 맡김"
+    r = vidu(v, g1, "--글", "move", "--개", "2"); assert r.returncode == 0 and len(got["post"]) == 2 and all(os.path.exists(os.path.join(d, "뽑음-%d%s" % (i, e))) for i in (1, 2) for e in (".mp4", "_프레임.jpg")), r.stdout + r.stderr
+    assert got["post"][0][0] == "/img2video" and got["post"][0][1]["duration"] == 4 and got["auth"] == {"Token -abc"} and "-abc" not in r.stdout + r.stderr, "맡긴 내용 · 키가 출력에 없음"
+    r = vidu(v, g1, "--글", "move", "--개", "2"); assert r.returncode and "이미 있어요" in r.stderr and len(got["post"]) == 2, "덮어쓰지 않음"
+    r = vidu(v, g1, g2, "--글", "move"); assert r.returncode == 0 and got["post"][-1][0] == "/start-end2video" and len(got["post"][-1][1]["images"]) == 2, r.stdout + r.stderr
+    n = len(got["post"]); r = vidu(os.path.join(d, "다시.mp4"), "--받기", "t1"); assert r.returncode == 0 and len(got["post"]) == n, "다시 받기는 새로 맡기지 않음"
+    print("비두: 통과")
     r = subprocess.run([sys.executable, os.path.join(HERE, "격자.py"), p], capture_output=True, text=True)
     print(r.stdout.strip() or r.stderr)
     if "자리 3 · 안 6 · 길 4가지" not in r.stdout:
