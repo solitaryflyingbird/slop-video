@@ -34,6 +34,10 @@
 - 교정지 「보내기」 = db 컬렉션 `asks` 에 비트별 문서(`b03` → memo · title · stamp · sent · done:false) + 댓글 알림 「[비디오 보내기] …」.
 - 받으면: ArtifactData 로 `asks` 를 읽어 done 이 false 인 것만 처리한다. 글 고침이면 슬롭라이터 원고를(그쪽 규칙대로), 그림 · 길이면 원고의 그림 줄이나 도구 설정을 고친다.
 - 교정지 「길이 · 자르기 조절」 = db 컬렉션 `edits` 에 비트별 문서(`b03` → in · out · speed · hold(초) · segs[{a, b, speed}](비트 안 a초~b초를 speed 배) · stamp · at). 사람이 슬라이더로 바꾸면 바로 저장되고 화면은 그 값대로 미리 보여 준다(호출 없음). 영상에 굳히는 것은 클로드가 다시 만들 때 `edits` 를 읽어서 한다(기본값 0 · 0 · 1 · 0 은 손대지 않음).
+- 그림 교정지 「다시 뽑기」 = db 컬렉션 `redraws` 에 키 그림별 문서(`K03` → key · memo · refs[{id, url, name}] · stamp · sent · done:false). 보내기 한 번에 `asks` 와 같이 오고 알림에 「다시 뽑기 N장: …」.
+  - 받으면: done 이 false 인 것만. refs 가 있으면 Artifact `read` 의 `path`(asset id)로 받아 참조로 넣고, 없으면 작품 폴더(설정화 · 참고 · 앞뒤 키 그림)에서 찾아 넣는다. memo 를 그 그림의 프롬프트에 더해 `그리기.py <id> … --다시 --동시 4` 로 4장씩 다시 그린다.
+  - 다시 그린 뒤 그림 교정지를 다시 만들어 같은 주소에 올리고, 문서를 `done: true, reply: "<한 줄>"` 로.
+  - 발행 capabilities 에 `assets` 가 있어야 첨부가 된다: `{"db": {}, "comments": {}, "assets": {}}`.
 - 다 하면 `비디오.py` 로 다시 만들고 같은 주소에 올린 뒤, 처리한 문서를 `update` 로 `done: true, reply: "<한 줄>"` 로 바꾼다(지우지 않는다). 댓글 스레드는 resolve.
 
 ## 지킬 것

@@ -141,6 +141,16 @@ def main():
         r5 = subprocess.run(["node", js, os.path.join(pf, "index.html")], capture_output=True, text=True)
         print(r5.stdout.strip())
         check("교정지 화면 시험", r5.returncode == 0, r5.stderr[-600:])
+        # 그림 교정지: 같은 틀에 영상 없이 비트마다 처음 · 끝 그림(포스터를 그림으로 씀)
+        pic = json.loads(json.dumps(data)); pic.pop("full", None)
+        for b in pic["beats"]:
+            b["frames"] = [{"src": "full.jpg", "label": "K" + b["id"][1:]}, {"src": "full.jpg", "label": "K" + b["id"][1:] + "b"}]
+        tpl = open(os.path.join(HERE, "도구", "교정지틀.html"), encoding="utf-8").read()
+        pp = os.path.join(pf, "그림.html")
+        open(pp, "w", encoding="utf-8").write(tpl.replace("__DATA__", json.dumps(pic, ensure_ascii=False).replace("</", "<\\/")).replace("__TITLE__", "시험 그림"))
+        r6 = subprocess.run(["node", os.path.join(HERE, "시험", "그림교정지.test.js"), pp], capture_output=True, text=True)
+        print(r6.stdout.strip())
+        check("그림 교정지 화면 시험", r6.returncode == 0, r6.stderr[-600:])
     return finish(d, keep)
 
 

@@ -78,7 +78,20 @@ textarea { width:100%; box-sizing:border-box; min-height:84px; resize:vertical; 
 .frames img { width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:8px; background:#000; display:block; cursor:zoom-in; }
 .frames figcaption { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
 body.pics video#main, body.pics .vonly { display:none !important; }
-body:not(.pics) .frames { display:none; }
+body:not(.pics) .frames, body:not(.pics) .ponly { display:none !important; }
+.frames .redo { font-size:13px; padding:6px 10px; justify-self:start; }
+.frames .redo.on { background:var(--warn-bg); border-color:var(--warn); color:var(--warn); }
+.rlist { display:grid; gap:10px; }
+.ritem { border:1px solid var(--line); border-radius:8px; padding:10px; display:grid; grid-template-columns:96px 1fr; gap:10px; align-items:start; }
+.ritem > img { width:96px; aspect-ratio:3/2; object-fit:cover; border-radius:6px; }
+.ritem .rb { display:grid; gap:6px; min-width:0; }
+.ritem .rh { display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:700; font-size:14px; }
+.ritem textarea { min-height:52px; }
+.refs { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.refs span { position:relative; }
+.refs img { width:56px; height:56px; object-fit:cover; border-radius:6px; display:block; }
+.refs span button { position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; border:0; padding:0; background:var(--fg); color:var(--bg); font-size:12px; line-height:20px; }
+.refs label { font-size:13px; }
 .zoom { position:fixed; inset:0; background:rgba(0,0,0,.88); display:grid; place-items:center; z-index:9; padding:12px; }
 .zoom img { max-width:100%; max-height:100%; border-radius:6px; }
 @media (max-width:560px) { .frames { grid-template-columns:1fr; } }
@@ -102,7 +115,7 @@ body:not(.pics) .frames { display:none; }
   </header>
   <section class="stage" aria-label="플레이어">
     <video id="main" controls playsinline preload="auto"></video>
-    <div class="frames" id="frames"><figure><img id="f-a" alt=""><figcaption id="c-a"></figcaption></figure><figure><img id="f-b" alt=""><figcaption id="c-b"></figcaption></figure></div>
+    <div class="frames" id="frames"><figure><img id="f-a" alt=""><figcaption id="c-a"></figcaption><button class="btn redo" id="r-a" type="button">↻ 다시 뽑기에 담기</button></figure><figure><img id="f-b" alt=""><figcaption id="c-b"></figcaption><button class="btn redo" id="r-b" type="button">↻ 다시 뽑기에 담기</button></figure></div>
     <div class="line vonly" id="line"></div>
     <div class="beats" id="beats" role="group" aria-label="비트 — 누르면 그 부분으로"></div>
     <div class="ctl vonly">
@@ -137,6 +150,11 @@ body:not(.pics) .frames { display:none; }
       </div>
     </details>
   </section>
+  <section class="edit ponly" id="redobox" aria-label="다시 뽑기 목록">
+    <div class="hd"><h2>다시 뽑기 목록</h2><span class="tc" id="rcount"></span></div>
+    <div class="keys">그림 아래 「↻ 다시 뽑기에 담기」로 등록 · 고칠 점과 참조 그림(선택)을 붙이고 「보내기」. 참조가 없으면 클로드가 폴더에서 찾아 쓴다. 4장씩 다시 그린다.</div>
+    <div class="rlist" id="rlist"></div>
+  </section>
 </div>
 <div class="bar"><div class="in">
   <span class="cnt" id="cnt">수정 요구 없음</span>
@@ -154,6 +172,7 @@ const DRAFT = "slop-video-draft-" + DATA.name;
 const PICS = !DATA.full;                          // 그림 교정지: 비트마다 처음 · 끝 그림만(영상 없음)
 if (PICS) document.body.classList.add("pics");
 let db = null, cm = null, cmState = "off";
+const CL = window.claude && window.claude.use ? window.claude : { use: async () => null };
 
 $("ttl").textContent = DATA.name;
 $("meta").textContent = "비트 " + B.length + "개 · " + (PICS ? "그림 교정지" : mmss(DATA.len)) + " · 판본 " + DATA.stamp + " · " + DATA.made;
@@ -329,6 +348,7 @@ function select(i){
     $("f-a").src = fa ? fa.src : ""; $("f-b").src = fb ? fb.src : "";
     $("f-a").alt = "처음 " + (fa ? fa.label : ""); $("f-b").alt = "끝 " + (fb ? fb.label : "");
     $("c-a").textContent = "처음 · " + (fa ? fa.label : ""); $("c-b").textContent = "끝 · " + (fb ? fb.label : "");
+    $("r-a").dataset.k = fa && fa.src ? fa.label : ""; $("r-b").dataset.k = fb && fb.src ? fb.label : ""; paintRedoBtns();
   } else $("etc").textContent = mmss(b.start) + " – " + mmss(b.start + b.dur);
   const ol = $("subs"); ol.innerHTML = "";
   b.subs.forEach((s, k) => {
@@ -404,8 +424,8 @@ function paintSt(){
   else { st.classList.add("wait"); st.textContent = "보냄 · 반영 기다리는 중"; }
 }
 function paintCount(){
-  const n = pending().length;
-  $("cnt").textContent = n ? "보낼 수정 요구 " + n + "비트" : "보낼 수정 요구 없음";
+  const n = pending().length, r = PICS ? Object.keys(redo).length : 0;
+  $("cnt").textContent = n || r ? "보낼 것: " + [n ? "수정 요구 " + n + "비트" : "", r ? "다시 뽑기 " + r + "장" : ""].filter(Boolean).join(" · ") : "보낼 수정 요구 없음";
 }
 function paintAsks(){
   B.forEach(b => {
@@ -428,9 +448,69 @@ function toast(msg, err){
   const z = document.createElement("div"); z.className = "zoom"; const im = document.createElement("img"); im.src = e.target.src; im.alt = e.target.alt;
   z.append(im); z.addEventListener("click", () => z.remove()); document.body.append(z);
 }));
-select(0); paintChips(); paintCount(); paintEd();
+// ── 다시 뽑기: 키 그림을 담아 고칠 점 · 참조(선택)를 붙이고 보내기로 한 번에 → db 「redraws」 ──
+let redo = {};                                   // { K03: {memo, refs:[{id,url,name}]} } — 아직 안 보낸 것
+try { redo = JSON.parse(localStorage.getItem(DRAFT + "-redo") || "{}") || {}; } catch (e) { redo = {}; }
+const saveRedo = () => { try { localStorage.setItem(DRAFT + "-redo", JSON.stringify(redo)); } catch (e) {} };
+let redrawn = {};                                // db 에 있는 것 — { K03: {memo, done, reply} }
+let assets = null;
+const frameSrc = k => { for (const b of B) for (const f of (b.frames || [])) if (f.label === k && f.src) return f.src; return ""; };
+function paintRedoBtns(){
+  ["r-a", "r-b"].forEach(id => { const bt = $(id), k = bt.dataset.k; bt.hidden = !k;
+    bt.classList.toggle("on", !!(k && redo[k])); bt.textContent = k && redo[k] ? "✓ 다시 뽑기에 담김 (" + k + ")" : "↻ 다시 뽑기에 담기"; });
+}
+function toggleRedo(k){ if (!k) return; if (redo[k]) delete redo[k]; else redo[k] = { memo: "", refs: [] }; saveRedo(); paintRedo(); }
+$("r-a").addEventListener("click", e => toggleRedo(e.currentTarget.dataset.k));
+$("r-b").addEventListener("click", e => toggleRedo(e.currentTarget.dataset.k));
+function paintRedo(){
+  paintRedoBtns();
+  const box = $("rlist"); box.innerHTML = "";
+  const keys = Object.keys(redo).sort();
+  const sentKeys = Object.keys(redrawn).filter(k => !redo[k]).sort();
+  $("rcount").textContent = keys.length ? "보낼 것 " + keys.length + "장" : "";
+  keys.forEach(k => {
+    const it = document.createElement("div"); it.className = "ritem";
+    const im = document.createElement("img"); im.src = frameSrc(k); im.alt = k;
+    const rb = document.createElement("div"); rb.className = "rb";
+    const rh = document.createElement("div"); rh.className = "rh"; rh.append(k);
+    const del = document.createElement("button"); del.className = "btn"; del.type = "button"; del.textContent = "빼기";
+    del.addEventListener("click", () => toggleRedo(k)); rh.append(del);
+    const ta = document.createElement("textarea"); ta.placeholder = "고칠 점 (예: 얼굴을 설정화처럼, 망토를 더 크게)"; ta.value = redo[k].memo || "";
+    ta.addEventListener("input", () => { redo[k].memo = ta.value; saveRedo(); paintCount(); });
+    const refs = document.createElement("div"); refs.className = "refs";
+    (redo[k].refs || []).forEach((r, j) => {
+      const sp = document.createElement("span"); const ri = document.createElement("img"); ri.src = r.url; ri.alt = r.name || "참조";
+      const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "참조 빼기");
+      x.addEventListener("click", () => { redo[k].refs.splice(j, 1); saveRedo(); paintRedo(); });
+      sp.append(ri, x); refs.append(sp);
+    });
+    const lab = document.createElement("label"); lab.className = "btn";
+    const fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.multiple = true; fi.hidden = true;
+    lab.append("＋ 참조 첨부", fi);
+    fi.addEventListener("change", async () => {
+      if (!assets) { toast("이 보기에서는 첨부를 쓸 수 없어요. 참조 없이 보내면 클로드가 찾아 써요.", true); return; }
+      for (const f of fi.files) {
+        try { const r = await assets.upload(f); redo[k].refs.push({ id: r.id, url: r.url, name: f.name }); saveRedo(); paintRedo(); }
+        catch (e) { toast("첨부하지 못했어요 (" + ((e && e.code) || "알 수 없음") + ")", true); }
+      }
+    });
+    refs.append(lab);
+    rb.append(rh, ta, refs); it.append(im, rb); box.append(it);
+  });
+  sentKeys.forEach(k => {
+    const a = redrawn[k], it = document.createElement("div"); it.className = "ritem";
+    const im = document.createElement("img"); im.src = frameSrc(k); im.alt = k;
+    const rb = document.createElement("div"); rb.className = "rb";
+    const rh = document.createElement("div"); rh.className = "rh"; rh.append(k);
+    const st = document.createElement("div"); st.className = "st " + (a.done ? "done" : "wait");
+    st.textContent = a.done ? "다시 그림" + (a.reply ? " — " + a.reply : "") : "보냄 · 다시 그리는 중";
+    rb.append(rh, st); it.append(im, rb); box.append(it);
+  });
+  paintCount();
+}
+CL.use("assets").then(a => { assets = a || null; }).catch(() => {});
+select(0); paintChips(); paintCount(); paintEd(); paintRedo();
 
-const CL = window.claude && window.claude.use ? window.claude : { use: async () => null };
 CL.use("db").then(d => {
   db = d;
   if (!db) { toast("보내기를 쓸 수 없는 보기예요. 수정 요구는 이 브라우저에만 남아요.", true); return; }
@@ -442,6 +522,10 @@ CL.use("db").then(d => {
     snap.docs.forEach(d => { const x = d.data(); if (x) next[d.id] = Object.assign({}, x); });
     asks = next; paintAsks();
   }, () => { clearTimeout(timer); toast("보낸 요구를 불러오지 못했어요.", true); });
+  if (PICS) db.collection("redraws").onSnapshot(snap => {
+    const next = {}; snap.docs.forEach(d => { const x = d.data(); if (x) next[d.id] = Object.assign({}, x); });
+    redrawn = next; paintRedo();
+  }, () => {});
   ed = {};
   db.collection("edits").onSnapshot(snap => {
     snap.docs.forEach(d => { const x = d.data(); if (x && !dirty[d.id]) ed[d.id] = { in: +x.in || 0, out: +x.out || 0, speed: +x.speed || 1, hold: +x.hold || 0, segs: Array.isArray(x.segs) ? x.segs.map(g => ({ a: +g.a || 0, b: +g.b || 0, speed: +g.speed || 1 })) : [] }; });
@@ -457,27 +541,32 @@ CL.use("comments").then(c => {
 let sending = false;
 $("send").addEventListener("click", async () => {
   if (sending || !db) return;
-  const list = pending();
-  if (!list.length) { toast("보낼 수정 요구가 없어요."); return; }
+  const list = pending(), rk = PICS ? Object.keys(redo).sort() : [];
+  if (!list.length && !rk.length) { toast("보낼 수정 요구가 없어요."); return; }
   sending = true; $("send").disabled = true; $("send").textContent = "보내는 중…";
   try {
     for (const b of list) {
       await db.doc("asks/" + b.id).set({ memo: draft[b.id].trim(), title: b.title, stamp: DATA.stamp, sent: Date.now(), done: false });
+    }
+    for (const k of rk) {
+      await db.doc("redraws/" + k).set({ key: k, memo: (redo[k].memo || "").trim(), refs: (redo[k].refs || []).map(r => ({ id: r.id, url: r.url, name: r.name || "" })), stamp: DATA.stamp, sent: Date.now(), done: false });
     }
     let pinged = false;
     if (cm && cmState === "available") {
       try {
         const anchor = await cm.anchorFor($("send"));
         await cm.sendToClaude({ anchor: anchor, text: "[비디오 보내기] " + DATA.name + " · 판본 " + DATA.stamp + "\n"
-          + "수정 요구 " + list.length + "비트: " + list.map(b => b.id).join(", ") + "\n"
-          + "※ 내용은 db 「asks」 에 있음" });
+          + (list.length ? "수정 요구 " + list.length + "비트: " + list.map(b => b.id).join(", ") + "\n" : "")
+          + (rk.length ? "다시 뽑기 " + rk.length + "장: " + rk.join(", ") + "\n" : "")
+          + "※ 내용은 db 「asks」 · 「redraws」 에 있음" });
         pinged = true;
       } catch (e) {}
     }
+    if (rk.length) { rk.forEach(k => { delete redo[k]; }); saveRedo(); }
     toast(pinged ? "보냈어요. 클로드에게 알림이 갔어요." : "저장했어요. 콘솔에 「수정」이라고 쳐 주세요.");
   } catch (e) {
     toast("보내지 못했어요 (" + ((e && e.code) || "알 수 없음") + "). 잠시 뒤 다시 눌러 주세요.", true);
   }
-  sending = false; $("send").disabled = false; $("send").textContent = "보내기"; paintAsks();
+  sending = false; $("send").disabled = false; $("send").textContent = "보내기"; paintAsks(); paintRedo();
 });
 </script>
