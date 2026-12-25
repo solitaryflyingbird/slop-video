@@ -151,6 +151,32 @@ def main():
         r6 = subprocess.run(["node", os.path.join(HERE, "시험", "그림교정지.test.js"), pp], capture_output=True, text=True)
         print(r6.stdout.strip())
         check("그림 교정지 화면 시험", r6.returncode == 0, r6.stderr[-600:])
+    # 6. 콘티: 그리는 순서 · 참조, 만들기, 화면(그림은 코덱스 없이 색칠한 것으로)
+    cd = os.path.join(d, "콘티"); os.makedirs(os.path.join(cd, "그림"))
+    cam = [[.5, .5, 1], [.5, .5, .7]]
+    conti = {"name": "시험 콘티", "style": "S", "refs": {"인물": "인물.png"}, "막": [{"id": "1", "title": "첫 막", "prompt": "blue"}],
+             "cuts": [{"id": "01", "막": "1", "title": "하나", "sec": 2, "cam": cam, "text": ["첫 문장."], "prompt": "P1", "refs": ["인물"]},
+                      {"id": "02", "막": "1", "title": "둘", "sec": 9, "prompt": "P2",
+                       "cuts": [{"id": "02a", "title": "둘 a", "sec": 1, "prompt": "P2a"}, {"id": "02b", "title": "둘 b", "sec": 1.5}]}]}
+    cj = os.path.join(cd, "콘티.json"); json.dump(conti, open(cj, "w", encoding="utf-8"), ensure_ascii=False)
+    for i, k in enumerate(["01", "02", "02a"]):
+        Image.new("RGB", (1536, 1024), (60 + 60 * i, 90, 120)).save(os.path.join(cd, "그림", k + ".png"))
+    import 콘티 as K
+    big, small = K.lists(K.load(cj))
+    check("콘티: 큰 컷 · 작은 컷 목록", [i["id"] for i in big["items"]] == ["01", "02"] and [i["id"] for i in small["items"]] == ["02a"])
+    check("콘티: 작은 컷은 큰 컷 그림을 첫 참조로", small["items"][0]["refs"][0] == "컷 02" and small["refs"]["컷 02"] == "그림/02.png")
+    C2 = K.load(cj)
+    check("콘티: 영역 01-02 → 그릴 작은 컷", K.region(C2, "01-02") == ["02a"] and K.region(C2, "02") is None and K.region(C2, "02a") is None)
+    check("콘티: 막의 색이 붙음", all("blue" in i["prompt"] for i in big["items"] + small["items"]))
+    r7 = subprocess.run([sys.executable, os.path.join(HERE, "도구", "콘티.py"), "만들기", cj], capture_output=True, text=True)
+    check("콘티: 만들기 — 나뉜 컷은 작은 컷 길이로", r7.returncode == 0 and "재생 컷 3 · 4.5초" in r7.stdout, r7.stdout + r7.stderr[-300:])
+    conti["cuts"][1]["id"] = "01"; json.dump(conti, open(os.path.join(cd, "겹침.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    r8 = subprocess.run([sys.executable, os.path.join(HERE, "도구", "콘티.py"), "만들기", os.path.join(cd, "겹침.json")], capture_output=True, text=True)
+    check("콘티: 겹친 id 는 알려 줌", r8.returncode != 0 and "겹쳐요" in r8.stderr)
+    if shutil.which("node"):
+        r9 = subprocess.run(["node", os.path.join(HERE, "시험", "콘티.test.js"), os.path.join(cd, "교정지", "index.html")], capture_output=True, text=True)
+        print(r9.stdout.strip())
+        check("콘티 화면 시험", r9.returncode == 0, r9.stderr[-600:])
     return finish(d, keep)
 
 

@@ -52,24 +52,17 @@ def call_codex(images, prompt, size, out_path):
     return False
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("list")
-    ap.add_argument("ids", nargs="*")
-    ap.add_argument("--동시", type=int, default=3)
-    ap.add_argument("--다시", action="store_true")
-    x = ap.parse_args()
-    base = os.path.dirname(os.path.abspath(x.list))
-    L = json.load(open(x.list, encoding="utf-8"))
+def draw(L, base, ids=None, 동시=3, 다시=False):
+    """그림 목록(dict)을 base/그림/<id>.png 로 그린다. {id: 됐는지} 를 돌려준다. 콘티.py 도 이것을 쓴다."""
     out_dir = os.path.join(base, "그림")
     os.makedirs(out_dir, exist_ok=True)
     rp = lambda p: p if os.path.isabs(p) else os.path.join(base, p)
-    todo = [it for it in L["items"] if (not x.ids or it["id"] in x.ids)]
+    todo = [it for it in L["items"] if (not ids or it["id"] in ids)]
 
     def one(it):
         out = os.path.join(out_dir, it["id"] + ".png")
-        if os.path.exists(out) and not x.다시:
-            return it["id"], "있음"
+        if os.path.exists(out) and not 다시:
+            return it["id"], "있음", True
         refs = [rp(L["refs"][r]) for r in it.get("refs", [])]
         prompt = L.get("style", "") + "\n\n" + it["prompt"]
         if it.get("refs"):
@@ -84,11 +77,24 @@ def main():
                 os.makedirs(trash, exist_ok=True)
                 shutil.move(out, os.path.join(trash, "%s_%s.png" % (it["id"], time.strftime("%m%d-%H%M%S"))))
             shutil.move(new, out)
-        return it["id"], ("완료 %d초" % (time.time() - t0)) if ok else "실패"
+        return it["id"], ("완료 %d초" % (time.time() - t0)) if ok else "실패", ok
 
-    with ThreadPoolExecutor(max_workers=x.동시) as ex:
-        for i, msg in ex.map(one, todo):
+    done = {}
+    with ThreadPoolExecutor(max_workers=동시) as ex:
+        for i, msg, ok in ex.map(one, todo):
             print(i, msg, flush=True)
+            done[i] = ok
+    return done
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("list")
+    ap.add_argument("ids", nargs="*")
+    ap.add_argument("--동시", type=int, default=3)
+    ap.add_argument("--다시", action="store_true")
+    x = ap.parse_args()
+    draw(json.load(open(x.list, encoding="utf-8")), os.path.dirname(os.path.abspath(x.list)), x.ids, x.동시, x.다시)
 
 
 if __name__ == "__main__":
