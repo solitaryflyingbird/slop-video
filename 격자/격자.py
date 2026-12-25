@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""격자 — 비트마다 여러 안을 나란히 두고 고르는 페이지(폰용). 콘티메이커와 따로 관리하고, 콘티.json 만 같이 쓴다.
+"""격자 — 비트마다 여러 안을 나란히 두고 고르는 페이지(폰용). 정본은 콘티.json 하나.
     python3 격자/격자.py "<작품>/콘티.json"      → <작품>/격자/(index.html · files.json · 그림 · 영상)
 격자 — 큰 컷 = 자리, 자리마다 안이 여럿. 첫 안은 언제나 콘티 그대로이고, 나머지는 큰 컷의 `안` 에 적는다:
   "안": [{"id": "15-2", "title": "…", "note": "한 줄 이유", 그리고 셋 중 하나
@@ -10,8 +10,8 @@ import hashlib, json, os, subprocess, sys, time
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "도구"))
-from 콘티 import load  # 콘티.json 을 읽고 살피는 일은 콘티메이커가 맡는다
+sys.path.insert(0, HERE)
+from 콘티 import load
 
 
 def build(path):
