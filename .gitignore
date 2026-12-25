@@ -6,6 +6,7 @@
 !/LICENSE
 !/도구/
 !/시험/
+!/격자/
 .DS_Store
 __pycache__/
 *.pyc
