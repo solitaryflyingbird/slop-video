@@ -7,7 +7,7 @@
   {"style": "<모든 장면에 붙는 영문 그림 규칙>",
    "refs":  {"사피르": "<참조 그림 경로>", ...},          # 경로는 그림목록.json 폴더 기준 또는 절대
    "items": [{"id": "s01", "prompt": "<영문 장면>", "refs": ["사피르"], "size": "1536x1024"}, ...]}
-결과는 그림목록.json 옆 `그림/<id>.png`. 있으면 건너뛴다(--다시 면 다시, 옛 것은 그 옆 `쓰레기통/그림/`).
+결과는 그림목록.json 옆 `그림/<id>.png`. 있으면 건너뛴다(--다시 면 다시 — 새 그림이 나온 뒤에만 옛 것을 그 옆 `쓰레기통/그림/` 으로).
 코덱스 CLI 가 있어야 한다(경로는 환경변수 CODEX 로도 줄 수 있다).
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile, time
@@ -34,7 +34,7 @@ def call_codex(images, prompt, size, out_path):
     cmd += ["-o", os.path.join(work, "last.txt"), "-"]
     for n in range(2):
         try:
-            subprocess.run(cmd, stdin=open(pf, encoding="utf-8"), capture_output=True, timeout=1500)
+            run = subprocess.run(cmd, stdin=open(pf, encoding="utf-8"), capture_output=True, timeout=1500, text=True)
         except subprocess.TimeoutExpired:
             print("  시간 초과, 다시", flush=True); continue
         out = os.path.join(work, "out.png")
@@ -45,6 +45,7 @@ def call_codex(images, prompt, size, out_path):
             g.save(out_path)
             return True
         last = open(os.path.join(work, "last.txt"), encoding="utf-8").read()[-300:] if os.path.exists(os.path.join(work, "last.txt")) else ""
+        last += " " + ((run.stderr or "") + (run.stdout or ""))[-400:]
         if "usage limit" in last.lower() or "사용량" in last:
             print("  코덱스 사용량 한도:", last.strip()[:200], flush=True); return False
         print("  그림을 안 남김, 다시:", last.strip()[:200], flush=True)
@@ -67,19 +68,22 @@ def main():
 
     def one(it):
         out = os.path.join(out_dir, it["id"] + ".png")
-        if os.path.exists(out):
-            if not x.다시:
-                return it["id"], "있음"
-            trash = os.path.join(base, "쓰레기통", "그림")
-            os.makedirs(trash, exist_ok=True)
-            shutil.move(out, os.path.join(trash, "%s_%s.png" % (it["id"], time.strftime("%m%d-%H%M%S"))))
+        if os.path.exists(out) and not x.다시:
+            return it["id"], "있음"
         refs = [rp(L["refs"][r]) for r in it.get("refs", [])]
         prompt = L.get("style", "") + "\n\n" + it["prompt"]
         if it.get("refs"):
             prompt += "\n\nReference images, in order: " + ", ".join(
                 "%d = %s (keep this character's design identical)" % (i + 1, r) for i, r in enumerate(it["refs"]))
         t0 = time.time()
-        ok = call_codex(refs, prompt, it.get("size", "1536x1024"), out)
+        new = out + ".새.png"                          # 새 그림이 나온 뒤에만 옛 것을 쓰레기통으로(실패해도 옛 그림은 남는다)
+        ok = call_codex(refs, prompt, it.get("size", "1536x1024"), new)
+        if ok:
+            if os.path.exists(out):
+                trash = os.path.join(base, "쓰레기통", "그림")
+                os.makedirs(trash, exist_ok=True)
+                shutil.move(out, os.path.join(trash, "%s_%s.png" % (it["id"], time.strftime("%m%d-%H%M%S"))))
+            shutil.move(new, out)
         return it["id"], ("완료 %d초" % (time.time() - t0)) if ok else "실패"
 
     with ThreadPoolExecutor(max_workers=x.동시) as ex:
