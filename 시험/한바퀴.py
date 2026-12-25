@@ -5,7 +5,7 @@
 
 교정지 화면 시험은 이어서 `node 시험/교정지.test.js <교정지/index.html>` (한바퀴가 puppeteer 가 있으면 알아서 부른다).
 """
-import json, os, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "도구"))
@@ -109,11 +109,11 @@ def main():
     check("자막 srt", srt.count(" --> ") == sum(len(b["subs"]) for b in B) and "첫 비트예요." in srt)
     pf = os.path.join(p, "교정지")
     files = json.load(open(os.path.join(pf, "files.json"), encoding="utf-8"))
-    check("교정지 파일 = 비트마다 클립 · 포스터", sorted(files) == sorted(sum([[b["id"] + ".mp4", b["id"] + ".jpg"] for b in B], [])), files)
+    check("교정지 파일 = 통째 영상 하나 + 포스터", sorted(files) == ["full.jpg", "full.mp4"] and data.get("full") == "full.mp4", files)
     check("교정지 파일이 다 있음", all(os.path.exists(os.path.join(pf, f)) for f in files))
-    for b in B:
-        cd = V.dur(os.path.join(pf, b["clip"]))
-        check("클립 길이 " + b["id"], abs(cd - b["dur"]) < 0.2, (cd, b["dur"]))
+    cd = V.dur(os.path.join(pf, "full.mp4"))
+    check("교정지 영상 길이 = 통째", abs(cd - data["len"]) < 0.2, (cd, data["len"]))
+    check("비트별 클립 없음", not any(re.fullmatch(r"b\d+\.mp4", f) for f in os.listdir(pf)), os.listdir(pf))
     page = open(os.path.join(pf, "index.html"), encoding="utf-8").read()
     check("페이지에 자료가 들어감", "__DATA__" not in page and "__TITLE__" not in page and "<title>시험 영상 영상 교정지</title>" in page)
     check("페이지에 내 컴퓨터 경로 없음", d not in page and os.path.expanduser("~") not in page)

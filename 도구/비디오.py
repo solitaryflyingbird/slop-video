@@ -17,7 +17,7 @@
 
 나오는 것 — `--폴더`(기본: 원고 옆) 안 `<작품 이름>/`
   비트.json            비트 · 장면 · 시간 (정본은 원고, 이것은 만들 때마다 다시 쓴다)
-  교정지/              index.html + 비트 클립(b01.mp4 …) + 포스터 — 발행 목록은 교정지/files.json
+  교정지/              index.html + 통째 영상 full.mp4(720p) + full.jpg — 비트는 그 안의 시각으로 찾아간다. 발행 목록은 교정지/files.json
   완성/<이름>.mp4      1080p 통째 영상(BGM) · 완성/<이름>.srt 자막
   작업/                장면 그림 · 비트별 무음 영상(다시 만들 때 덮어쓴다)
 
@@ -415,23 +415,22 @@ def main():
         for n, (a, b, c) in enumerate(subs, 1):
             f.write("%d\n%s --> %s\n%s\n\n" % (n, ts(a).replace(".", ","), ts(b).replace(".", ","), c))
 
-    # 비트 클립(교정지용 720p) — 그 비트 구간의 BGM 을 잘라 붙인다
-    files = []
-    for b, s in zip(info, silent):
-        clip = os.path.join(proof, b["id"] + ".mp4")
-        sh("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", s, "-ss", "%.3f" % b["start"], "-t", "%.3f" % b["dur"],
-           "-i", bed, "-map", "0:v", "-map", "1:a", "-vf", "scale=%d:%d" % (CLIP_W, CLIP_H),
-           "-c:v", "libx264", "-preset", "medium", "-crf", "31", "-tune", "animation", "-g", "90", "-keyint_min", "90", "-pix_fmt", "yuv420p",
-           "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-t", "%.3f" % b["dur"], clip)
-        poster = os.path.join(proof, b["id"] + ".jpg")
-        sh("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", "%.3f" % min(b["dur"] - 0.1, 2.0), "-i", s,
-           "-frames:v", "1", "-vf", "scale=640:360", "-q:v", "5", poster)
-        b["clip"], b["poster"] = b["id"] + ".mp4", b["id"] + ".jpg"
-        files += [b["clip"], b["poster"]]
+    # 교정지용 통째 영상 하나(720p) — 비트는 그 안의 시각으로 찾아간다(클립을 갈아 끼우지 않아 끊기지 않는다)
+    files = ["full.mp4", "full.jpg"]
+    sh("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", full_silent, "-i", bed, "-map", "0:v", "-map", "1:a",
+       "-vf", "scale=%d:%d" % (CLIP_W, CLIP_H), "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-tune", "animation",
+       "-g", "30", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-t", "%.3f" % L,
+       os.path.join(proof, "full.mp4"))
+    sh("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", "%.3f" % min(L - 0.1, 2.0), "-i", full_silent,
+       "-frames:v", "1", "-vf", "scale=1280:720", "-q:v", "4", os.path.join(proof, "full.jpg"))
+    for f in os.listdir(proof):                    # 옛 판의 비트 클립 · 포스터는 쓰레기통으로
+        if re.fullmatch(r"b\d+\.(mp4|jpg)", f):
+            os.makedirs(os.path.join(proj, "쓰레기통"), exist_ok=True)
+            shutil.move(os.path.join(proof, f), os.path.join(proj, "쓰레기통", f))
 
     stamp = hashlib.sha1((json.dumps(info, ensure_ascii=False) + "".join(sorted(os.listdir(os.path.join(work, "틀"))))).encode()).hexdigest()[:6]
     data = {"name": name, "원고": os.path.basename(md_path), "곡": os.path.basename(x.곡), "속도": x.속도, "stamp": stamp,
-            "made": time.strftime("%Y-%m-%d %H:%M"), "len": round(L, 3), "beats": info}
+            "made": time.strftime("%Y-%m-%d %H:%M"), "len": round(L, 3), "full": "full.mp4", "poster": "full.jpg", "beats": info}
     json.dump(data, open(os.path.join(proj, "비트.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     page = open(TPL, encoding="utf-8").read().replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     page = page.replace("__TITLE__", name)
