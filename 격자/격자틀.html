@@ -14,7 +14,9 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 #mv{position:absolute;inset:0}
 #mv img,#mv video{position:absolute;left:0;top:0;width:100%;visibility:hidden;max-width:none;pointer-events:none}
 #mv video{height:100%;object-fit:cover}#mv img{transform-origin:0 0}#mv .on{visibility:visible}
-#tag{position:absolute;left:10px;top:10px;background:rgba(15,10,22,.78);padding:4px 10px;border-radius:8px;font-size:14px;font-weight:700;pointer-events:none}
+#tag{position:absolute;left:10px;top:10px;background:rgba(15,10,22,.78);padding:4px 10px;border-radius:8px;font-size:14px;font-weight:700;pointer-events:none;max-width:calc(100% - 92px);box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sv{position:absolute;right:6px;top:4px;min-width:62px;padding:0 8px;background:rgba(15,10,22,.78);border-color:transparent;font-size:15px}#sv.on{color:var(--sun);border-color:var(--sun)}
+#ss{position:absolute;inset:auto 6px 8px;display:flex;gap:5px}#ss button{flex:1 1 0;min-width:0;padding:0;font-size:14px;background:rgba(15,10,22,.86)}#ss .on{background:var(--sun);color:var(--ink);border-color:var(--sun)}
 #pz{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;pointer-events:none;text-shadow:0 2px 12px #000}
 #pr{position:absolute;left:0;bottom:0;height:3px;background:var(--sun);width:0}
 #cap{min-height:2.9em;line-height:1.45;font-size:16px;text-wrap:pretty;margin:0}
@@ -48,7 +50,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li
 @media (orientation:landscape) and (max-height:520px){.app{max-width:none;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto 1fr;column-gap:12px}#stage{grid-row:1/4;width:100%;margin:0;align-self:center}#gw{display:none}.ctl{align-self:end}.r{grid-template-columns:1fr 1fr}#cap{font-size:14px}.vs button{flex-basis:104px}.vs button.add{flex-basis:80px}#go,#mixb,#fix{min-height:50px}#mixb,#fix{font-size:14px;padding:0 2px}#go{font-size:22px}}
 </style>
 <div class="app">
-  <div id="stage" role="img" aria-label="지금 비트"><div id="mv"><img id="i0" alt=""><img id="i1" alt=""><video id="v0" muted playsinline preload="auto"></video><video id="v1" muted playsinline preload="auto"></video></div><span id="tag"></span><span id="pz" hidden>▶</span><span id="pr"></span></div>
+  <div id="stage" role="group" aria-label="지금 비트"><div id="mv"><img id="i0" alt=""><img id="i1" alt=""><video id="v0" muted playsinline preload="auto"></video><video id="v1" muted playsinline preload="auto"></video></div><span id="tag"></span><span id="pz" hidden>▶</span><span id="pr"></span><button id="sv" type="button" aria-expanded="false" aria-controls="ss"></button><div id="ss" role="group" aria-label="이 컷의 속도" hidden></div></div>
   <p id="cap"></p>
   <div class="vs" id="vs" aria-label="이 비트의 안"></div>
   <div id="gw" aria-label="격자"><div id="gi"><div id="gh"></div><svg id="g" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
@@ -66,12 +68,13 @@ select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li
 <script>
 const DATA=__DATA__,P=DATA["자리"],$=i=>document.getElementById(i),VA={};P.forEach((p,i)=>p["안"].forEach((v,j)=>{VA[v.id]={v,i,j}}));
 const LS="slop-grid-"+DATA.name,num=v=>v.id.split("-").pop()-1||"";      // 콘티(-1)는 번호가 없고 애니메가 1부터
-let S={pick:{},fold:{},link:{},paths:{},fix:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
+let S={pick:{},fold:{},link:{},paths:{},fix:{},speed:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 let db=null,cm=null,can=false,pi=0,loop=false,paused=false;
 const fixed=p=>{const x=VA[S.fix[p.id]];return x&&P[x.i]===p?x.v:null};
 const live=p=>{const f=fixed(p);if(f)return[f];const l=p["안"].filter(v=>!S.fold[v.id]);return l.length?l:p["안"]};
 const V=i=>{const p=P[i],f=fixed(p);if(f)return f;const x=VA[S.pick[p.id]];return x&&x.i===i?x.v:p["안"][0]};
-const sec=v=>v.clips.reduce((a,c)=>a+c.sec,0),lk=i=>i>0?V(i-1).id+"~"+V(i).id:"";
+const SP=[.5,.75,1,1.25,1.5,2],sp=v=>SP.includes(S.speed[v.id])?S.speed[v.id]:1;      // 안마다 재생 속도
+const sec=v=>v.clips.reduce((a,c)=>a+c.sec,0),dur=v=>sec(v)/sp(v),lk=i=>i>0?V(i-1).id+"~"+V(i).id:"";
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 async function put(path,o){keep();if(db)try{await db.doc(path).set(o)}catch(e){flash("저장하지 못했어요")}}
 let ft=0;function flash(t){$("cap").textContent=t;ft=performance.now()+1600}
@@ -85,42 +88,47 @@ function cam(c,u){u=u*u*(3-2*u);const[a,b]=c.cam,m=i=>a[i]+(b[i]-a[i])*u,w=Math.
 async function ready(v,src){if(v.dataset.s!==src){v.dataset.s=src;const u=await blob(src);if(v.dataset.s!==src)return;v.src=u;v.load();await until(v,"loadeddata",6000)}else if(v.readyState<2)await until(v,"loadeddata",6000)}
 async function start(i,me){busy=true;const c=V(pi).clips[i];
   if(c.k==="i"){await pre(c.src);if(me!==run)return;const n=I[1-io];if(n.getAttribute("src")!==c.src)n.src=c.src;n.style.transform=cam(c,0);await n.decode().catch(()=>{});if(me!==run)return;n.classList.add("on");I[io].classList.remove("on");io=1-io;W.forEach(v=>{v.classList.remove("on");v.pause()})}
-  else{const v=W[1-vo];await ready(v,c.src);if(me!==run)return;if(v.currentTime>.02){v.currentTime=0;await until(v,"seeked",700)}if(me!==run)return;if(!paused)await v.play().catch(()=>{});if(me!==run)return;v.classList.add("on");W[vo].classList.remove("on");W[vo].pause();vo=1-vo;I.forEach(x=>x.classList.remove("on"))}
+  else{const v=W[1-vo];await ready(v,c.src);if(me!==run)return;if(v.currentTime>.02){v.currentTime=0;await until(v,"seeked",700)}if(me!==run)return;v.playbackRate=sp(V(pi));if(!paused)await v.play().catch(()=>{});if(me!==run)return;v.classList.add("on");W[vo].classList.remove("on");W[vo].pause();vo=1-vo;I.forEach(x=>x.classList.remove("on"))}
   ci=i;cur=c;clk=0;last=performance.now();busy=false;
   const cs=V(pi).clips,n=i+1<cs.length?cs[i+1]:loop?cs[0]:pi+1<P.length?V(pi+1).clips[0]:null;if(n){if(n.k==="i")pre(n.src);else if(n!==c)ready(W[1-vo],n.src)}}
 let pid="";function enter(i){pi=Math.max(0,Math.min(P.length-1,i));pid=V(pi).id;run++;paint();start(0,run)}
 function tick(t){requestAnimationFrame(tick);if(busy||!cur)return;const dt=Math.min(.1,(t-last)/1000);last=t;let u;
-  if(cur.k==="v"){const v=W[vo];if(!paused&&v.paused&&!v.ended)v.play().catch(()=>{});clk=v.ended?cur.sec:v.currentTime;u=clk/cur.sec;if(clk>=cur.sec-.05)u=1}
-  else{if(!paused)clk+=dt;u=Math.min(1,clk/cur.sec);I[io].style.transform=cam(cur,u)}
+  if(cur.k==="v"){const v=W[vo],q=sp(V(pi));if(v.playbackRate!==q)v.playbackRate=q;if(!paused&&v.paused&&!v.ended)v.play().catch(()=>{});clk=v.ended?cur.sec:v.currentTime;u=clk/cur.sec;if(clk>=cur.sec-.05)u=1}
+  else{if(!paused)clk+=dt*sp(V(pi));u=Math.min(1,clk/cur.sec);I[io].style.transform=cam(cur,u)}
   const cs=V(pi).clips,tot=sec(V(pi)),be=cs.slice(0,ci).reduce((a,c)=>a+c.sec,0);$("pr").style.width=100*Math.min(1,(be+clk)/tot)+"%";
   if(t>ft){const x=cur.text||[];const s=x.length?x[Math.min(x.length-1,Math.floor(Math.min(.999,u)*x.length))]:"";if($("cap").textContent!==s)$("cap").textContent=s}
   if(u>=1&&!paused){if(ci+1<cs.length)start(ci+1,run);else if(loop)start(0,run);else if(pi+1<P.length)enter(pi+1);else{paused=true;paint()}}}
-function choose(id,cmp){const x=VA[id];S.pick[P[x.i].id]=id;put("pick/now",{pick:S.pick,at:Date.now()});if(cmp)loop=true;paused=false;enter(x.i)}
+function choose(id){const x=VA[id];S.pick[P[x.i].id]=id;put("pick/now",{pick:S.pick,at:Date.now()});paused=false;enter(x.i)}
 
 // ── 그리기 ──
 const CX=76,RY=26,Y0=9,TOP=18;let gsig="";
 const head=$("gh");P.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.append(document.createElement("i"),document.createElement("span"));b.onclick=()=>open(i);head.append(b)});
-// 콘티 그림을 누르면 그 비트의 애니메가 나온다. 이미 애니메를 보고 있으면 콘티로 돌아간다
-const seen={};function open(i){const p=P[i],v=V(i),c=p["안"][0];paused=false;if(fixed(p)){loop=true;return enter(i)}
-  const l=live(p).filter(a=>a!==c);if(!l.length){loop=true;enter(i);return flash("아직 애니메가 없어요. 딸깍을 누르면 뽑아요.")}
-  if(v!==c){if(i!==pi){loop=true;return enter(i)}seen[p.id]=v;return choose(c.id,true)}
-  choose((l.includes(seen[p.id])?seen[p.id]:l.find(a=>a.clips[0].k==="v")||l[0]).id,true)}
+// 누르면 거기서부터 튼다. 전체 재생인지 이 비트만인지는 버튼으로만 바뀐다. 콘티가 골라져 있으면 애니메로, 이 비트만 볼 때 같은 칸을 또 누르면 콘티로
+const seen={};function open(i){const p=P[i],v=V(i),c=p["안"][0];paused=false;if(fixed(p))return enter(i);
+  const l=live(p).filter(a=>a!==c);if(!l.length){enter(i);return loop&&flash("아직 애니메가 없어요. 딸깍을 누르면 뽑아요.")}
+  if(v!==c){if(i!==pi||!loop)return enter(i);seen[p.id]=v;return choose(c.id)}
+  choose((l.includes(seen[p.id])?seen[p.id]:l.find(a=>a.clips[0].k==="v")||l[0]).id)}
 function grid(){const rows=p=>fixed(p)?0:p["안"].length-1,mx=Math.max(...P.map(rows)),w=CX*P.length,h=TOP+RY*mx+4,g=$("g");g.setAttribute("width",w);g.setAttribute("height",h);
   const y=(i,v)=>{const j=P[i]["안"].indexOf(v);return fixed(P[i])||!j?Y0:TOP+RY*(j-.5)},X=i=>CX*i+CX/2,C=n=>`var(--${n})`;let o=`<rect x="${CX*pi}" y="-8" width="${CX}" height="${h+6}" rx="8" fill="${C("panel")}"/>`;
   for(let i=1;i<P.length;i++){const k=S.link[lk(i)];o+=`<line x1="${X(i-1)}" y1="${y(i-1,V(i-1))}" x2="${X(i)}" y2="${y(i,V(i))}" stroke="${C(k==="good"?"good":k==="bad"?"bad":"sun")}" stroke-width="3" ${k==="bad"?'stroke-dasharray="4 5"':""}/>`}
   P.forEach((p,i)=>{const f=fixed(p),b=head.children[i],now=V(i);b.className=(i===pi?"now ":"")+(f?"fix":now===p["안"][0]?"on":"");b.firstChild.style.backgroundImage=`url("${(f||p["안"][0]).t}")`;b.lastChild.textContent=f?"확정":p.id;b.setAttribute("aria-label",p.id+" "+p.title+(f?" 확정":" 콘티, 누르면 애니메"));
     if(f||now===p["안"][0])o+=`<circle cx="${X(i)}" cy="${Y0}" r="5" fill="${C("sun")}"/>`;if(f)return;
     p["안"].slice(1).forEach(v=>{const q=y(i,v),on=v===now;o+=`<g opacity="${S.fold[v.id]?.35:1}"><circle cx="${X(i)}" cy="${q}" r="10.5" fill="${C(on?"sun":"bg")}" stroke="${C(on?"sun":"muted")}" stroke-width="1.5"/><text x="${X(i)}" y="${q+4}" fill="${C(on?"ink":"muted")}">${num(v)}</text><rect class="hit" data-v="${v.id}" x="${CX*i}" y="${q-RY/2}" width="${CX}" height="${RY}"/></g>`})});g.innerHTML=o}
-$("g").addEventListener("click",e=>{const v=e.target.dataset&&e.target.dataset.v;if(v)choose(v,true)});
-function paint(){const p=P[pi],v=V(pi);$("tag").textContent=p.id+" "+p.title+(p["안"].length>1&&!fixed(p)?"  ·  "+v.title:"");$("pz").hidden=!paused;$("play").textContent=paused?"▶ 재생":"■ 멈춤";
+$("g").addEventListener("click",e=>{const v=e.target.dataset&&e.target.dataset.v;if(v)choose(v)});
+function paint(){const p=P[pi],v=V(pi);paintSpeed(v);$("tag").textContent=p.id+" "+p.title+(p["안"].length>1&&!fixed(p)?"  ·  "+v.title:"");$("pz").hidden=!paused;$("play").textContent=paused?"▶ 재생":"■ 멈춤";
   $("loop").textContent=loop?"전체 재생":"이 비트만";$("loop").className=loop?"all":"";const k=S.link[lk(pi)],L=$("link");L.disabled=!pi;L.className=k||"";L.textContent=!pi?"앞 이음":k==="good"?"앞 이음 좋음":k==="bad"?"앞 이음 별로":"앞 이음?";$("fold").textContent=S.fold[v.id]?"다시 꺼내기":"접기";const F=fixed(p);$("fold").disabled=p["안"].length<2||!!F;$("fix").textContent=F?"확정 풀기":"확정";$("fix").className=F?"on":"";$("go").disabled=!!F;$("mixb").disabled=!!F||live(p).filter(a=>a.clips[0].k==="v").length<2;
-  const sig=p.id+v.id+JSON.stringify([S.fold,S.fix]);if(sig!==gsig){gsig=sig;const s=$("vs");s.innerHTML="";(F?[F]:p["안"]).forEach(a=>{const b=document.createElement("button");b.type="button";b.className=(a===v?"on":"")+(S.fold[a.id]?" fold":"");const i=document.createElement("span");i.className="i";i.style.backgroundImage=`url("${a.t}")`;const t=document.createElement("b");t.textContent=(F?"":num(a)+" ")+a.title+" "+sec(a).toFixed(1)+"초";b.append(i,t);if(a.note)b.title=a.note;b.onclick=()=>choose(a.id,true);s.append(b)});
+  const sig=p.id+v.id+JSON.stringify([S.fold,S.fix,S.speed]);if(sig!==gsig){gsig=sig;const s=$("vs");s.innerHTML="";(F?[F]:p["안"]).forEach(a=>{const b=document.createElement("button");b.type="button";b.className=(a===v?"on":"")+(S.fold[a.id]?" fold":"");const i=document.createElement("span");i.className="i";i.style.backgroundImage=`url("${a.t}")`;const t=document.createElement("b");t.textContent=(F?"":num(a)+" ")+a.title+" "+dur(a).toFixed(1)+"초";b.append(i,t);if(a.note)b.title=a.note;b.onclick=()=>choose(a.id);s.append(b)});
     const m=document.createElement("button");m.type="button";m.className="add";m.textContent="＋ 사진 더";m.onclick=()=>ask("사진");if(!F)s.append(m);const on=s.querySelector(".on");if(on)s.scrollLeft=on.offsetLeft-s.offsetLeft-(s.clientWidth-on.offsetWidth)/2}
   grid();const w=$("gw");w.scrollLeft=CX*pi+CX/2-w.clientWidth/2;const j=fixed(P[pi])?0:P[pi]["안"].indexOf(V(pi));w.scrollTop=j?TOP+RY*(j+.3)-(w.clientHeight-66):0}
 
+// ── 속도: 지금 보고 있는 안에만. 고르면 바로 바뀌고 그 안에 남는다 ──
+SP.forEach(x=>{const b=document.createElement("button");b.type="button";b.dataset.x=x;b.textContent=x+"배";b.onclick=()=>{const v=V(pi);if(x===1)delete S.speed[v.id];else S.speed[v.id]=x;put("speed/"+v.id,{v:x===1?0:x,at:Date.now()});paused=false;enter(pi)};$("ss").append(b)});
+function paintSpeed(v){const x=sp(v),b=$("sv");b.textContent=x+"배";b.className=x===1?"":"on";b.setAttribute("aria-label","이 컷 속도 "+x+"배");[...$("ss").children].forEach(c=>{c.className=+c.dataset.x===x?"on":"";c.setAttribute("aria-pressed",+c.dataset.x===x)})}
+$("sv").onclick=()=>{const o=$("ss").hidden;$("ss").hidden=!o;$("sv").setAttribute("aria-expanded",o)};["sv","ss"].forEach(i=>$(i).addEventListener("pointerdown",e=>e.stopPropagation()));      // 화면 손짓과 섞이지 않게
+
 // ── 손짓: 옆 = 안, 위아래 = 비트, 톡 = 멈춤 ──
 const st=$("stage"),mv=$("mv");let d=null;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const step=n=>{const l=live(P[pi]),k=l.indexOf(V(pi)),m=l[((k<0?0:k)+n+l.length)%l.length];if(m!==V(pi))choose(m.id,true)};
+const step=n=>{const l=live(P[pi]),k=l.indexOf(V(pi)),m=l[((k<0?0:k)+n+l.length)%l.length];if(m!==V(pi))choose(m.id)};
 st.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,ax:""};st.setPointerCapture(e.pointerId);mv.style.transition="none"});
 st.addEventListener("pointermove",e=>{if(!d)return;const x=e.clientX-d.x,y=e.clientY-d.y;if(!d.ax&&Math.hypot(x,y)>9)d.ax=Math.abs(x)>Math.abs(y)?"x":"y";if(d.ax)mv.style.transform=d.ax==="x"?`translateX(${live(P[pi]).length>1?x:x*.2}px)`:`translateY(${y*.5}px)`});
 const up=e=>{if(!d)return;const x=e.clientX-d.x,y=e.clientY-d.y,a=d.ax;d=null;const back=()=>{mv.style.transition=calm?"none":"transform .16s";mv.style.transform=""};
@@ -145,10 +153,10 @@ $("play").onclick=()=>{if(paused&&!loop&&pi===P.length-1&&ci===V(pi).clips.lengt
 $("loop").onclick=()=>{paused=false;loop=!loop;loop?paint():enter(0)};      // 버튼에는 누르면 될 일을 적는다. 전체 재생 = 처음부터 쭉
 $("link").onclick=()=>{const k=lk(pi),o={"":"good",good:"bad",bad:""}[S.link[k]||""];if(o)S.link[k]=o;else delete S.link[k];put("links/"+k,{v:o,at:Date.now()});paint()};
 $("fix").onclick=()=>{const p=P[pi],f=fixed(p);if(f){S.pick[p.id]=f.id;delete S.fix[p.id]}else S.fix[p.id]=V(pi).id;put("fix/"+p.id,{v:f?"":S.fix[p.id],at:Date.now()});paint()};
-$("fold").onclick=()=>{const v=V(pi),f=!S.fold[v.id];if(f)S.fold[v.id]=true;else delete S.fold[v.id];put("folds/"+v.id,{v:f,at:Date.now()});gsig="";if(f){const l=live(P[pi]);if(l[0]&&!S.fold[l[0].id])return choose(l[0].id,true)}paint()};
+$("fold").onclick=()=>{const v=V(pi),f=!S.fold[v.id];if(f)S.fold[v.id]=true;else delete S.fold[v.id];put("folds/"+v.id,{v:f,at:Date.now()});gsig="";if(f){const l=live(P[pi]);if(l[0]&&!S.fold[l[0].id])return choose(l[0].id)}paint()};
 function mix(){let best=null;for(let t=0;t<60;t++){const k={};let bad=0,pv=null;P.forEach(p=>{const l=live(p),v=l[Math.random()*l.length|0];k[p.id]=v.id;if(pv&&S.link[pv+"~"+v.id]==="bad")bad++;pv=v.id});if(!best||bad<best.bad)best={k,bad};if(!bad&&JSON.stringify(k)!==JSON.stringify(S.pick))break}return best.k}      // 접은 안은 빼고, 별로라고 한 이음은 피한다
 $("rnd").onclick=()=>{$("sp").hidden=true;S.pick=mix();put("pick/now",{pick:S.pick,at:Date.now()});loop=false;paused=false;const f=P.findIndex(p=>live(p).length>1);enter(Math.max(0,f))};
-const total=k=>P.reduce((a,p)=>{const x=VA[k[p.id]];return a+sec(fixed(p)||x&&x.v||p["안"][0])},0);
+const total=k=>P.reduce((a,p)=>{const x=VA[k[p.id]];return a+dur(fixed(p)||x&&x.v||p["안"][0])},0);
 function paintPaths(){const b=$("pl");b.innerHTML="";const ks=Object.keys(S.paths).sort((a,c)=>S.paths[c].at-S.paths[a].at);if(!ks.length){const p=document.createElement("p");p.className="hint";p.textContent="아직 없어요.";b.append(p)}ks.forEach(k=>{const p=S.paths[k],r=document.createElement("div"),a=document.createElement("button"),x=document.createElement("button");a.type=x.type="button";a.textContent=p.name+" · "+total(p.pick).toFixed(0)+"초";a.onclick=()=>{S.pick=Object.assign({},p.pick);put("pick/now",{pick:S.pick,at:Date.now()});$("sp").hidden=true;loop=false;paused=false;enter(0)};x.textContent="빼기";x.onclick=async()=>{delete S.paths[k];keep();if(db)await db.doc("paths/"+k).delete().catch(()=>{});paintPaths()};r.append(a,x);b.append(r)})}
 $("paths").onclick=()=>{paintPaths();$("sp").hidden=false};$("spx").onclick=()=>$("sp").hidden=true;$("sax").onclick=()=>$("sa").hidden=true;
 ["sa","sp"].forEach(i=>$(i).addEventListener("click",e=>{if(e.target===$(i))$(i).hidden=true}));
@@ -164,7 +172,7 @@ const CL=window.claude&&window.claude.use?window.claude:{use:async()=>null};
 CL.use("db").then(x=>{db=x;if(!db)return;let first=true;
   db.doc("pick/now").onSnapshot(s=>{if(first&&s.exists){first=false;const k=(s.data()||{}).pick||{};S.pick=Object.assign({},k);keep();enter(pi)}},()=>{});
   db.collection("paths").onSnapshot(s=>{S.paths={};s.docs.forEach(d=>S.paths[d.id]=d.data());keep();if(!$("sp").hidden)paintPaths()},()=>{});
-  const flags=(c,k)=>db.collection(c).onSnapshot(s=>{S[k]={};s.docs.forEach(d=>{const v=d.data().v;if(v)S[k][d.id]=v});keep();if(V(pi).id!==pid)enter(pi);else paint()},()=>{});flags("fix","fix");flags("folds","fold");flags("links","link")}).catch(()=>{});
+  const flags=(c,k)=>db.collection(c).onSnapshot(s=>{S[k]={};s.docs.forEach(d=>{const v=d.data().v;if(v)S[k][d.id]=v});keep();if(V(pi).id!==pid)enter(pi);else paint()},()=>{});flags("fix","fix");flags("folds","fold");flags("links","link");flags("speed","speed")}).catch(()=>{});
 CL.use("comments").then(c=>{cm=c;if(c)c.canSendToClaude().then(s=>can=s==="available").catch(()=>{})}).catch(()=>{});
 enter(0);requestAnimationFrame(tick);
 </script>
