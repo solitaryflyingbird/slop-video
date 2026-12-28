@@ -6,6 +6,8 @@
           "영상": "<mp4>", "구간": [처음초, 끝초](선택)  |  "그림": "<png>", "sec": 3, "cam": …  |  "그림들": [{"그림": …, "sec": 1, "cam": …}, …]  |  "큰컷": true(나누지 않은 큰 컷 한 장)}]
   자막은 영상에 박지 않는다. `text` 에 적으면 화면 아래에 뜬다: ["글", …](길이를 똑같이 나눔) 또는 [["글", 처음초, 끝초], …](그 시각에만)
   새것: 콘티 맨 위의 "새것": ["204-3", …] = 마지막 말로 새로 만든 안. 화면에 하늘색으로 뜬다(확정한 칸에서도 옆에 보인다). 다음 말로 새로 만들면 통째로 바꾼다
+  넘김: 큰 컷에 "넘김": 70 = 그 칸의 70% 부터 다음 칸이 겹치며 짙어져 100% 에서 완전히 바뀐다. 화면에서 바꾼 것은 db `xf/<자리>`(v, -1 = 끔)에 남고 그것이 이긴다
+  화이름: 한 화를 나눠 작업할 때 "화" 를 1 · 1.5 처럼 적고 콘티 맨 위에 "화이름": {"1": "1화 앞", "1.5": "1화 뒤"}. 번호는 묶음을 넘어 이어진다
   화: 큰 컷에 "화": 2 를 적으면 2화 탭에 나온다(없으면 1). 사람이 화면에서 옮긴 것은 db `ep/<자리>` 에 남고 그것이 이긴다
   컷 줄: 큰 컷에 `컷들` 을 적고 안에 {"id": "01e-5", "title": "컷 줄", "컷줄": true} 를 두면, 그 안은 컷을 차례로 트는 것(굽지 않는다)이 된다
   "컷들": [{"id": "flag", "title": "깃발", "sec": 3(그림일 때 길이), "text": ["자막", …](컷 길이에 맞춰 나뉜다), "쓸것": "v1",
@@ -24,7 +26,7 @@ from 콘티 import load
 def build(path):
     C, base = load(path), os.path.dirname(os.path.abspath(path))
     out = os.path.join(base, "격자"); os.makedirs(out, exist_ok=True)
-    files, seen = [], set()
+    files, seen, same = [], set(), {}
 
     def fresh(name, src):
         files.append(name) if name not in files else None
@@ -34,6 +36,7 @@ def build(path):
     def pic(src, name):
         if not os.path.exists(src):
             raise SystemExit("그림이 없어요: " + src)
+        name = same.setdefault(hashlib.sha1(open(src, "rb").read()).hexdigest(), name)      # 같은 그림은 한 번만 굽는다(판 하나 511개까지)
         if fresh(name, src):
             im = Image.open(src).convert("RGB"); im.thumbnail((1100, 1100)); im.save(os.path.join(out, name), "JPEG", quality=80)
         w, h = Image.open(os.path.join(out, name)).size
@@ -105,10 +108,11 @@ def build(path):
             if v["id"] in seen or not v["id"].startswith(c["id"] + "-"):
                 raise SystemExit("안 id 가 겹치거나 자리와 안 맞아요: " + v["id"])
             seen.add(v["id"]); v["t"] = v["cuts"][0]["mats"][0]["t"] if v.get("cuts") else thumb(v["id"], v["clips"])
-        spots.append(dict({"id": c["id"], "title": c["title"], "안": vs}, **({"화": c["화"]} if c.get("화", 1) != 1 else {})))
+        spots.append(dict({"id": c["id"], "title": c["title"], "안": vs}, **({"화": c["화"]} if c.get("화", 1) != 1 else {}), **({"넘김": c["넘김"]} if c.get("넘김") else {})))
     if new - seen:
         raise SystemExit("「새것」에 없는 안이 있어요: " + ", ".join(sorted(new - seen)))
     data = {"name": C["name"], "자리": spots, "made": time.strftime("%Y-%m-%d %H:%M")}
+    if C.get("화이름"): data["화이름"] = C["화이름"]
     data["stamp"] = hashlib.sha1(json.dumps(spots, ensure_ascii=False).encode()).hexdigest()[:6]
     page = open(os.path.join(HERE, "격자틀.html"), encoding="utf-8").read()
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")).replace("__TITLE__", C["name"]))
@@ -121,8 +125,8 @@ def build(path):
 def numbers(path):
     """화면에 보이는 번호 → 안쪽 id · 제목(차례대로 매긴다)"""
     n = {}
-    for c in load(path)["cuts"]:
-        e = c.get("화", 1); n[e] = n.get(e, 0) + 1
+    for c in sorted(load(path)["cuts"], key=lambda c: c.get("화", 1)):
+        e = int(c.get("화", 1)); n[e] = n.get(e, 0) + 1
         print("%d\t%s\t%s" % (e * 100 + n[e], c["id"], c["title"]))
 
 
