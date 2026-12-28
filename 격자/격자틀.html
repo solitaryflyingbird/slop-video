@@ -3,13 +3,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;800&display=swap">
 <style>
 /* 폰 한 손: 화면(옆으로 = 다른 안, 위아래 = 앞뒤 비트) → 지금 비트의 안 줄 → 격자(머리 = 콘티 그림, 누르면 애니메. 아래 번호 = 애니메, 선 = 지금 길. 확정한 비트는 그것만 번호 없이) → 엄지 자리에 버튼. 영상을 보는 화면이라 어두운 한 가지로 간다 */
-:root{--bg:#17121f;--panel:#241c30;--line:#3b3049;--fg:#efebf6;--muted:#a79db8;--sun:#ffb35c;--ink:#2a1606;--bad:#ff7d7d;--good:#8fd6a4;
+:root{--bg:#17121f;--panel:#241c30;--line:#3b3049;--fg:#efebf6;--muted:#a79db8;--sun:#ffb35c;--ink:#2a1606;--bad:#ff7d7d;--new:#5fd3e8;--good:#8fd6a4;
  --body:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;--disp:"Black Han Sans","Noto Sans KR",sans-serif;color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;overscroll-behavior:none}
 .app{max-width:760px;margin:0 auto;height:100vh;height:100dvh;box-sizing:border-box;display:grid;grid-template-rows:auto auto auto auto minmax(92px,1fr) auto;gap:8px;padding-block:6px max(10px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .app>*{min-width:0}
-#ep{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}#dl{font-size:14px;color:var(--bad)}#dl.un{color:var(--ink);background:var(--sun);border-color:var(--sun)}#dw{display:grid;gap:8px}#dw button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font-size:14px}#dw em{font-style:normal;color:var(--sun)}#et{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#et::-webkit-scrollbar{display:none}#et button{flex:0 0 auto;min-width:64px}#et .on{background:var(--sun);color:var(--ink);border-color:var(--sun)}#ef{font-size:14px}#ec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ec .on{border-color:var(--sun);color:var(--sun)}
+#ep{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;gap:8px}#dl{font-size:14px;color:var(--bad)}#dl.un{color:var(--ink);background:var(--sun);border-color:var(--sun)}#dw{display:grid;gap:8px}#dw button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font-size:14px}#dw em{font-style:normal;color:var(--sun)}#et{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#et::-webkit-scrollbar{display:none}#et button{flex:0 0 auto;min-width:64px}#et .on{background:var(--sun);color:var(--ink);border-color:var(--sun)}#ef{font-size:14px}#ec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ec .on{border-color:var(--sun);color:var(--sun)}
 #stage{position:relative;aspect-ratio:16/9;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px))) calc(-1*max(16px,env(safe-area-inset-right,0px)));background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 @media (min-width:760px){#stage{margin-inline:0;border-radius:8px}}
 #mv{position:absolute;inset:0}
@@ -31,14 +31,14 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 button{font:inherit;color:inherit;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 12px;font-weight:600}
 button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
 .vs button{flex:0 0 124px;scroll-snap-align:center;padding:4px;display:grid;gap:4px;text-align:left;border-width:2px;align-content:start}
-.vs button.on{border-color:var(--sun)}.vs button.fold{opacity:.4}
+.vs button.nw{border-color:var(--new)}.vs button.nw b{color:var(--new)}.vs button.on{border-color:var(--sun)}.vs button.nw.on{border-color:var(--new);box-shadow:0 0 0 2px var(--new)}.vs button.fold{opacity:.4}
 .vs span.i{display:block;aspect-ratio:16/9;border-radius:6px;background:#000 center/cover}
 .vs b{font-size:13px;line-height:1.3;padding:0 3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.vs button>*{min-width:0}
 .vs button.add{flex-basis:92px;place-content:center;text-align:center;font-size:14px;border-style:dashed}
 #gw{overflow:auto;border-block:1px solid var(--line);scrollbar-width:none}#gw::-webkit-scrollbar{display:none}
 #gi{width:max-content}#gh{display:flex;position:sticky;top:0;z-index:1;background:var(--bg);padding-top:4px}
 #gh button{flex:0 0 76px;height:62px;min-height:0;padding:0 4px;border:0;background:none;border-radius:8px;display:grid;gap:1px;align-content:start;text-align:center;font-size:12px;line-height:16px;color:var(--muted)}
-#gh i{display:block;box-sizing:border-box;height:42px;border-radius:6px;border:2px solid transparent;background:#000 center/cover}#gh .now{color:var(--fg);background:var(--panel)}#gh .on i{border-color:var(--muted)}#gh .fix i{border-color:var(--sun)}#gh .fix{color:var(--sun)}
+#gh i{display:block;box-sizing:border-box;height:42px;border-radius:6px;border:2px solid transparent;background:#000 center/cover}#gh .now{color:var(--fg);background:var(--panel)}#gh .on i{border-color:var(--muted)}#gh .fix i{border-color:var(--sun)}#gh .fix{color:var(--sun)}#gh .nw i{box-shadow:0 0 0 2px var(--new)}#gh .nw span{color:var(--new)}#nn{border-color:var(--new);color:var(--new);font-size:14px}
 #g{display:block}#g text{font-family:var(--body);font-size:12px;font-weight:700;text-anchor:middle;pointer-events:none}
 #g .hit{fill:transparent;cursor:pointer}
 .ctl{display:grid;gap:8px}.r{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.r button{padding:0 4px;font-size:14px}
@@ -69,7 +69,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li
 @media (hover:hover) and (pointer:fine) and (min-width:900px) and (min-height:521px){.app{max-width:1200px;grid-template-rows:auto auto auto auto minmax(124px,1fr) auto}#stage{justify-self:center;width:min(760px,max(480px,calc((100dvh - 500px)*16/9)))}#cap{text-align:center;min-height:1.45em}#vs{min-height:104px}}
 </style>
 <div class="app">
-  <div id="ep"><div id="et" role="group" aria-label="몇 화"></div><button id="ef" type="button"></button><button id="dl" type="button">삭제</button></div>
+  <div id="ep"><div id="et" role="group" aria-label="몇 화"></div><button id="nn" type="button" hidden></button><button id="ef" type="button"></button><button id="dl" type="button">삭제</button></div>
   <div id="stage" role="group" aria-label="지금 비트"><div id="mv"><img id="i0" alt=""><img id="i1" alt=""><video id="v0" muted playsinline preload="auto"></video><video id="v1" muted playsinline preload="auto"></video></div><span id="tag"></span><span id="pz" hidden>▶</span><span id="pr"></span><button id="sv" type="button" aria-expanded="false" aria-controls="ss"></button><div id="ss" role="group" aria-label="이 컷의 속도" hidden></div><button id="nb" class="nt" type="button"></button><button id="ns" class="nt" type="button" hidden></button></div>
   <p id="cap"></p>
   <div class="vs" id="vs" aria-label="이 비트의 안"></div>
@@ -101,8 +101,9 @@ const ME=Math.random().toString(36).slice(2),LS="slop-grid-"+DATA.name,num=v=>v.
 let S={pick:{},fold:{},link:{},paths:{},fix:{},speed:{},cuts:{},ep:{},del:{},notes:{},tab:1};try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 let mt=false,sc="",tab="i",db=null,cm=null,can=false,pi=0,loop=false,paused=false;
 const fixed=p=>{const x=VA[S.fix[p.id]];return x&&P[x.i]===p?x.v:null};
-const live=p=>{const f=fixed(p);if(f)return[f];const l=p["안"].filter(v=>!S.fold[v.id]);return l.length?l:p["안"]};
-const V=i=>{const p=P[i],f=fixed(p);if(f)return f;const x=VA[S.pick[p.id]];return x&&x.i===i?x.v:p["안"][0]};
+let pk={};const fresh=p=>{const f=fixed(p);return p["안"].filter(v=>v.n&&v!==f)},peek=p=>pk.b===p.id&&VA[pk.v]?VA[pk.v].v:null,cols=p=>fixed(p)?fresh(p):p["안"].slice(1);      // cols = 격자에서 그 칸 아래로 서는 안
+const live=p=>{const f=fixed(p);if(f)return[f,...fresh(p)];const l=p["안"].filter(v=>!S.fold[v.id]);return l.length?l:p["안"]};
+const V=i=>{const p=P[i],f=fixed(p);if(f)return peek(p)||f;const x=VA[S.pick[p.id]];return x&&x.i===i?x.v:p["안"][0]};
 const SP=[.5,.75,1,1.25,1.5,2],sp=v=>SP.includes(S.speed[v.id])?S.speed[v.id]:1;      // 안마다 재생 속도
 // ── 컷 줄: 안의 clips 를 굽지 않고 그때그때 짠다. 사람이 정한 것(순서 · 쓸 재료 · 킵 · 빼기 · 길이)은 S.cuts[안 id] ──
 const cd=v=>{const d=S.cuts[v.id]||{};return{order:d.order||[],off:d.off||{},use:d.use||{},keep:d.keep||{},drop:d.drop||{},len:d.len||{},from:d.from||{},rate:d.rate||{}}};
@@ -129,49 +130,54 @@ async function start(i,me){busy=true;const c=V(pi).clips[i];
   const cs=V(pi).clips,n=i+1<cs.length?cs[i+1]:loop||mt?cs[0]:pi+1<P.length?V(pi+1).clips[0]:null;if(n){if(n.k==="i")pre(n.src);else if(n!==c)ready(W[1-vo],n.src)}}
 // 멈춘 채로 무엇을 누르면 그 장면만 한 번 틀고 다시 멈춘다(one). 이어서 다 보는 것은 재생 · 전체 재생 버튼으로만
 let one=false;const wake=()=>{if(paused)one=!loop;paused=false};
-let pid="";function enter(i){pi=Math.max(0,Math.min(P.length-1,i));pid=V(pi).id;run++;paint();start(0,run)}
+let pid="";function enter(i){pi=Math.max(0,Math.min(P.length-1,i));if(pk.b!==P[pi].id)pk={};pid=V(pi).id;run++;paint();start(0,run)}
 function tick(t){requestAnimationFrame(tick);if(busy||!cur)return;const dt=Math.min(.1,(t-last)/1000);last=t;let u;
   if(cur.k==="v"){const v=W[vo],q=sp(V(pi))*(cur.q||1);if(v.playbackRate!==q)v.playbackRate=q;if(!paused&&v.paused&&!v.ended)v.play().catch(()=>{});clk=v.ended?cur.sec:Math.max(0,v.currentTime-(cur.s||0));u=clk/cur.sec;if(clk>=cur.sec-.05)u=1}
   else{if(!paused)clk+=dt*sp(V(pi));u=Math.min(1,clk/cur.sec);I[io].style.transform=cam(cur,u)}
   const cs=V(pi).clips,tot=sec(V(pi)),be=cs.slice(0,ci).reduce((a,c)=>a+ln(c),0);$("pr").style.width=100*Math.min(1,(be+clk/(cur.q||1))/tot)+"%";
   if(t>ft){const x=cur.text||[];const s=Array.isArray(x[0])?(x.find(k=>u*cur.sec>=k[1]&&u*cur.sec<k[2])||[""])[0]:x.length?x[Math.min(x.length-1,Math.floor(Math.min(.999,u)*x.length))]:"";if($("cap").textContent!==s)$("cap").textContent=s}
   if(u>=1&&!paused){if(ci+1<cs.length)start(ci+1,run);else if(loop||mt)start(0,run);else if(one){paused=true;W[vo].pause();paint()}else if(pi+1<P.length)enter(pi+1);else{paused=true;paint()}}}
-function choose(id){const x=VA[id];S.pick[P[x.i].id]=id;put("pick/now",{pick:S.pick,at:Date.now(),by:ME});wake();enter(x.i)}
+function choose(id){const x=VA[id],fx=fixed(P[x.i]);if(fx){pk=fx.id===id?{}:{b:P[x.i].id,v:id};wake();return enter(x.i)}S.pick[P[x.i].id]=id;put("pick/now",{pick:S.pick,at:Date.now(),by:ME});wake();enter(x.i)}
 
 // ── 그리기 ──
 const CX=76,RY=26,Y0=9,TOP=18;let gsig="",gat="",hold=0;      // gat = 격자를 맞춰 둔 칸(그대로면 안 움직인다), hold = 손으로 훑어보는 동안은 재생이 넘어가도 끌고 가지 않는다
 const head=$("gh");
+// ── 번호: 사람에게 보이는 번호는 그 화 안의 차례다(2화 = 201부터). 칸을 끼우거나 빼면 저절로 다시 이어진다. 안쪽 id(db · 파일)는 바뀌지 않는다 ──
 // ── 화: 탭은 이 기기에서만 기억하고(S.tab), 칸이 몇 화인지는 db ep/<자리> 가 콘티의 「화」를 이긴다 ──
-const epo=p=>S.ep[p.id]||p["화"]||1,here=()=>{const l=ALL.filter(p=>!S.del[p.id]);return l.length?l:ALL},eps=()=>[...new Set(here().map(epo))].sort((a,b)=>a-b),was={};
+const epo=p=>S.ep[p.id]||p["화"]||1,here=()=>{const l=ALL.filter(p=>!S.del[p.id]);return l.length?l:ALL},no=p=>{const e=epo(p),k=here().filter(q=>epo(q)===e).indexOf(p);return k<0?"":String(e*100+k+1)},eps=()=>[...new Set(here().map(epo))].sort((a,b)=>a-b),was={};
 function sift(){const l=eps();if(!l.includes(S.tab))S.tab=l[0];P=here().filter(p=>epo(p)===S.tab);Object.keys(VA).forEach(k=>delete VA[k]);P.forEach((p,i)=>p["안"].forEach((v,j)=>{VA[v.id]={v,i,j}}));gsig="";
   head.innerHTML="";P.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.append(document.createElement("i"),document.createElement("span"));b.onclick=()=>open(i);head.append(b)});
   $("et").innerHTML="";l.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n+"화";b.className=n===S.tab?"on":"";b.setAttribute("aria-pressed",n===S.tab);b.onclick=()=>{if(n!==S.tab)turnEp(n)};$("et").append(b)})}
 function turnEp(n){was[S.tab]=P[pi].id;S.tab=n;sift();keep();wake();enter(Math.max(0,P.findIndex(p=>p.id===was[n])))}
 function resift(){const id=P[pi].id,o=P.map(p=>p.id).join();sift();const n=P.map(p=>p.id).join();if(n===o)return paint();const i=P.findIndex(p=>p.id===id);if(i<0)return enter(Math.min(pi,P.length-1));pi=i;paint()}      // 보던 칸은 끊지 않는다
-function askEp(){const p=P[pi],l=eps(),g=$("ec");$("set").textContent=p.id+" "+p.title+" · 몇 화에 나올까요?";g.innerHTML="";[...l,l[l.length-1]+1].forEach((n,k)=>{const b=document.createElement("button"),on=n===epo(p);b.type="button";b.textContent=n+"화"+(k===l.length?" 새로":"");b.className=on?"on":"";b.onclick=()=>{$("se").hidden=true;if(on)return;S.ep[p.id]=n;put("ep/"+p.id,{v:n,at:Date.now()});resift();flash(p.id+" "+p.title+" 칸을 "+n+"화로 옮겼어요")};g.append(b)});listGone();$("se").hidden=false}
+function askEp(){const p=P[pi],l=eps(),g=$("ec");$("set").textContent=no(p)+" "+p.title+" · 몇 화에 나올까요?";g.innerHTML="";[...l,l[l.length-1]+1].forEach((n,k)=>{const b=document.createElement("button"),on=n===epo(p);b.type="button";b.textContent=n+"화"+(k===l.length?" 새로":"");b.className=on?"on":"";b.onclick=()=>{$("se").hidden=true;if(on)return;S.ep[p.id]=n;put("ep/"+p.id,{v:n,at:Date.now()});resift();flash(p.title+" 칸을 "+n+"화 "+no(p)+"번으로 옮겼어요")};g.append(b)});listGone();$("se").hidden=false}
+// ── 새 안: 마지막 말로 만들어진 안(콘티의 「새것」)만 하늘색. 위의 「새 N」을 누르면 그것들만 차례로 찾아간다 ──
+const news=()=>P.flatMap((p,i)=>fresh(p).map(v=>({i,v})));
+function paintNew(){const l=news(),b=$("nn");b.hidden=!l.length;b.textContent="새 "+l.length;b.setAttribute("aria-label","새로 만든 안 "+l.length+"개, 누르면 다음 것으로")}
+$("nn").onclick=()=>{const l=news();if(!l.length)return;const v=V(pi),k=l.findIndex(x=>x.v===v),m=k>=0?l[(k+1)%l.length]:l.find(x=>x.i>=pi)||l[0];hold=0;choose(m.v.id)};
 // ── 칸 삭제: 누르면 바로 사라진다(db del/<자리>). 파일은 남아 있어 되돌릴 수 있고, 콘티에서 빼고 치우는 것은 클로드가 한다 ──
 let un="",uT=0;function undoOff(){clearTimeout(uT);un="";$("dl").className="";$("dl").textContent="삭제";$("dl").disabled=here().length<2}
-function back(id){const p=ALL.find(x=>x.id===id);undoOff();delete S.del[id];put("del/"+id,{v:false,at:Date.now()});S.tab=epo(p);sift();keep();wake();enter(P.indexOf(p));undoOff();flash(p.id+" "+p.title+" 칸을 되돌렸어요")}
-function listGone(){const l=ALL.filter(p=>S.del[p.id]),w=$("dw");w.innerHTML="";w.hidden=!l.length;if(!l.length)return;const h=document.createElement("p");h.className="hint";h.textContent="지운 칸이에요. 누르면 돌아와요.";w.append(h);l.forEach(p=>{const b=document.createElement("button"),a=document.createElement("span"),e=document.createElement("em");b.type="button";a.textContent=p.id+" "+p.title;e.textContent="되돌리기";b.append(a,e);b.onclick=()=>{$("se").hidden=true;back(p.id)};w.append(b)})}
-$("dl").onclick=()=>{if(un)return back(un);const p=P[pi];if(here().length<2)return;S.del[p.id]=true;put("del/"+p.id,{v:true,at:Date.now(),title:p.title});resift();undoOff();un=p.id;$("dl").className="un";$("dl").textContent="되돌리기";$("dl").disabled=false;uT=setTimeout(undoOff,6000);flash(p.id+" "+p.title+" 칸을 지웠어요")};
+function back(id){const p=ALL.find(x=>x.id===id);undoOff();delete S.del[id];put("del/"+id,{v:false,at:Date.now()});S.tab=epo(p);sift();keep();wake();enter(P.indexOf(p));undoOff();flash(no(p)+" "+p.title+" 칸을 되돌렸어요")}
+function listGone(){const l=ALL.filter(p=>S.del[p.id]),w=$("dw");w.innerHTML="";w.hidden=!l.length;if(!l.length)return;const h=document.createElement("p");h.className="hint";h.textContent="지운 칸이에요. 누르면 돌아와요.";w.append(h);l.forEach(p=>{const b=document.createElement("button"),a=document.createElement("span"),e=document.createElement("em");b.type="button";a.textContent=p.title;e.textContent="되돌리기";b.append(a,e);b.onclick=()=>{$("se").hidden=true;back(p.id)};w.append(b)})}
+$("dl").onclick=()=>{if(un)return back(un);const p=P[pi],nm=no(p);if(here().length<2)return;S.del[p.id]=true;put("del/"+p.id,{v:true,at:Date.now(),title:p.title});resift();undoOff();un=p.id;$("dl").className="un";$("dl").textContent="되돌리기";$("dl").disabled=false;uT=setTimeout(undoOff,6000);flash(nm+" "+p.title+" 칸을 지웠어요")};
 $("ef").onclick=askEp;$("sex").onclick=()=>$("se").hidden=true;
 // 누르면 거기서부터 튼다. 전체 재생인지 이 비트만인지는 버튼으로만 바뀐다. 콘티가 골라져 있으면 애니메로, 이 비트만 볼 때 같은 칸을 또 누르면 콘티로
-const seen={};function open(i){const p=P[i],v=V(i),c=p["안"][0];wake();if(fixed(p))return enter(i);
+const seen={};function open(i){const p=P[i],v=V(i),c=p["안"][0];wake();if(fixed(p)){pk={};return enter(i)}
   const l=live(p).filter(a=>a!==c);if(!l.length){enter(i);return loop&&flash("아직 애니메가 없어요. 딸깍을 누르면 뽑아요.")}
   if(v!==c){if(i!==pi||!loop)return enter(i);seen[p.id]=v;return choose(c.id)}
   choose((l.includes(seen[p.id])?seen[p.id]:l.find(a=>a.clips[0].k==="v")||l[0]).id)}
-function grid(){const rows=p=>fixed(p)?0:p["안"].length-1,mx=Math.max(...P.map(rows)),w=CX*P.length,h=TOP+RY*mx+4,g=$("g");g.setAttribute("width",w);g.setAttribute("height",h);
-  const y=(i,v)=>{const j=P[i]["안"].indexOf(v);return fixed(P[i])||!j?Y0:TOP+RY*(j-.5)},X=i=>CX*i+CX/2,C=n=>`var(--${n})`;let o=`<rect x="${CX*pi}" y="-8" width="${CX}" height="${h+6}" rx="8" fill="${C("panel")}"/>`;
+function grid(){const rows=p=>cols(p).length,mx=Math.max(...P.map(rows)),w=CX*P.length,h=TOP+RY*mx+4,g=$("g");g.setAttribute("width",w);g.setAttribute("height",h);
+  const y=(i,v)=>{const j=cols(P[i]).indexOf(v);return j<0?Y0:TOP+RY*(j+.5)},X=i=>CX*i+CX/2,C=n=>`var(--${n})`;let o=`<rect x="${CX*pi}" y="-8" width="${CX}" height="${h+6}" rx="8" fill="${C("panel")}"/>`;
   for(let i=1;i<P.length;i++){const k=S.link[lk(i)];o+=`<line x1="${X(i-1)}" y1="${y(i-1,V(i-1))}" x2="${X(i)}" y2="${y(i,V(i))}" stroke="${C(k==="good"?"good":k==="bad"?"bad":"sun")}" stroke-width="3" ${k==="bad"?'stroke-dasharray="4 5"':""}/>`}
-  P.forEach((p,i)=>{const f=fixed(p),b=head.children[i],now=V(i);b.className=(i===pi?"now ":"")+(f?"fix":now===p["안"][0]?"on":"")+dot(nAll(p.id));b.firstChild.style.backgroundImage=`url("${(f||p["안"][0]).t}")`;b.lastChild.textContent=f?"확정":p.id;b.setAttribute("aria-label",p.id+" "+p.title+(f?" 확정":" 콘티, 누르면 애니메"));
-    if(f||now===p["안"][0])o+=`<circle cx="${X(i)}" cy="${Y0}" r="5" fill="${C("sun")}"/>`;if(f)return;
-    p["안"].slice(1).forEach(v=>{const q=y(i,v),on=v===now;o+=`<g opacity="${S.fold[v.id]?.35:1}"><circle cx="${X(i)}" cy="${q}" r="10.5" fill="${C(on?"sun":"bg")}" stroke="${C(on?"sun":"muted")}" stroke-width="1.5"/><text x="${X(i)}" y="${q+4}" fill="${C(on?"ink":"muted")}">${num(v)}</text><rect class="hit" data-v="${v.id}" x="${CX*i}" y="${q-RY/2}" width="${CX}" height="${RY}"/></g>`})});g.innerHTML=o}
+  P.forEach((p,i)=>{const f=fixed(p),b=head.children[i],now=V(i);b.className=(i===pi?"now ":"")+(fresh(p).length?"nw ":"")+(f?"fix":now===p["안"][0]?"on":"")+dot(nAll(p.id));b.firstChild.style.backgroundImage=`url("${(f||p["안"][0]).t}")`;b.lastChild.textContent=no(p)+(f?" ✓":"");b.setAttribute("aria-label",no(p)+" "+p.title+(f?" 확정":" 콘티, 누르면 애니메"));
+    if(now===f||now===p["안"][0])o+=`<circle cx="${X(i)}" cy="${Y0}" r="5" fill="${C("sun")}"/>`;
+    cols(p).forEach(v=>{const q=y(i,v),on=v===now,sc=v.n?"new":"sun",mc=v.n?"new":"muted";o+=`<g opacity="${S.fold[v.id]?.35:1}"><circle cx="${X(i)}" cy="${q}" r="10.5" fill="${C(on?sc:"bg")}" stroke="${C(on?sc:mc)}" stroke-width="1.5"/><text x="${X(i)}" y="${q+4}" fill="${C(on?"ink":mc)}">${num(v)}</text><rect class="hit" data-v="${v.id}" x="${CX*i}" y="${q-RY/2}" width="${CX}" height="${RY}"/></g>`})});g.innerHTML=o}
 $("g").addEventListener("click",e=>{const v=e.target.dataset&&e.target.dataset.v;if(v)choose(v)});
-function paint(){paintNote();const p=P[pi],v=V(pi);if(mt&&(!v.cuts||fixed(p)))shut();paintSpeed(v);$("ef").textContent="이 칸은 "+epo(p)+"화 ▾";$("tag").textContent=p.id+" "+p.title+(p["안"].length>1&&!fixed(p)?"  ·  "+v.title:"");$("pz").hidden=!paused;$("play").textContent=paused?"▶ 재생":"■ 멈춤";
-  $("loop").textContent=loop?"전체 재생":"이 비트만";$("loop").className=loop?"all":"";const k=S.link[lk(pi)],L=$("link");L.disabled=!pi;L.className=k||"";L.textContent=!pi?"앞 이음":k==="good"?"앞 이음 좋음":k==="bad"?"앞 이음 별로":"앞 이음?";$("fold").textContent=S.fold[v.id]?"다시 꺼내기":"접기";const F=fixed(p);$("fold").disabled=p["안"].length<2||!!F;$("fix").textContent=F?"확정 풀기":"확정";$("fix").className=F?"on":"";$("go").disabled=!!F;$("go").textContent=v.cuts?"컷 재료":"딸깍";$("mixb").disabled=!!F||!!v.cuts||live(p).filter(a=>!a.cuts&&a.clips[0].k==="v").length<2;
-  if(mt)return paintMat();const sig=p.id+v.id+JSON.stringify([S.fold,S.fix,S.speed,S.cuts]);if(sig!==gsig){gsig=sig;const s=$("vs");s.innerHTML="";(F?[F]:p["안"]).forEach(a=>{const b=document.createElement("button");b.type="button";b.className=(a===v?"on":"")+(S.fold[a.id]?" fold":"");const i=document.createElement("span");i.className="i";i.style.backgroundImage=`url("${a.t}")`;const t=document.createElement("b");t.textContent=(F?"":num(a)+" ")+a.title+" "+dur(a).toFixed(1)+"초";b.append(i,t);if(a.note)b.title=a.note;b.onclick=()=>choose(a.id);s.append(b)});
+function paint(){paintNote();const p=P[pi],v=V(pi);if(mt&&(!v.cuts||fixed(p)))shut();paintSpeed(v);$("ef").textContent="이 칸은 "+epo(p)+"화 ▾";$("tag").textContent=no(p)+" "+p.title+(p["안"].length>1&&v!==fixed(p)?"  ·  "+(v.n?"새 안 · ":"")+v.title:"");$("pz").hidden=!paused;$("play").textContent=paused?"▶ 재생":"■ 멈춤";
+  $("loop").textContent=loop?"전체 재생":"이 비트만";$("loop").className=loop?"all":"";const k=S.link[lk(pi)],L=$("link");L.disabled=!pi;L.className=k||"";L.textContent=!pi?"앞 이음":k==="good"?"앞 이음 좋음":k==="bad"?"앞 이음 별로":"앞 이음?";$("fold").textContent=S.fold[v.id]?"다시 꺼내기":"접기";const F=fixed(p);$("fold").disabled=p["안"].length<2||!!F;const pv=F&&v!==F;$("fix").textContent=pv?"이걸로 확정":F?"확정 풀기":"확정";$("fix").className=F&&!pv?"on":"";paintNew();$("go").disabled=!!F;$("go").textContent=v.cuts?"컷 재료":"딸깍";$("mixb").disabled=!!F||!!v.cuts||live(p).filter(a=>!a.cuts&&a.clips[0].k==="v").length<2;
+  if(mt)return paintMat();const sig=p.id+v.id+JSON.stringify([S.fold,S.fix,S.speed,S.cuts,pk]);if(sig!==gsig){gsig=sig;const s=$("vs");s.innerHTML="";(F?[F,...fresh(p)]:p["안"]).forEach(a=>{const b=document.createElement("button");b.type="button";b.className=(a.n?"nw ":"")+(a===v?"on":"")+(S.fold[a.id]?" fold":"");const i=document.createElement("span");i.className="i";i.style.backgroundImage=`url("${a.t}")`;const t=document.createElement("b");t.textContent=(a.n?"새 ":"")+(F?"":num(a)+" ")+a.title+" "+dur(a).toFixed(1)+"초";b.append(i,t);if(a.note)b.title=a.note;b.onclick=()=>choose(a.id);s.append(b)});
     const m=document.createElement("button");m.type="button";m.className="add";m.textContent="＋ 사진 더";m.onclick=()=>ask("사진");if(!F)s.append(m);const on=s.querySelector(".on");if(on)s.scrollLeft=on.offsetLeft-s.offsetLeft-(s.clientWidth-on.offsetWidth)/2}
-  grid();const w=$("gw"),at=p.id+v.id+P.length+w.clientWidth;if(at===gat||performance.now()<hold)return;gat=at;w.scrollLeft=CX*pi+CX/2-w.clientWidth/2;const j=fixed(P[pi])?0:P[pi]["안"].indexOf(V(pi));w.scrollTop=j?TOP+RY*(j+.3)-(w.clientHeight-66):0}
+  grid();const w=$("gw"),at=p.id+v.id+P.length+w.clientWidth;if(at===gat||performance.now()<hold)return;gat=at;w.scrollLeft=CX*pi+CX/2-w.clientWidth/2;const j=cols(P[pi]).indexOf(V(pi))+1;w.scrollTop=j?TOP+RY*(j+.3)-(w.clientHeight-66):0}
 
 // ── 속도: 지금 보고 있는 안에만. 고르면 바로 바뀌고 그 안에 남는다 ──
 SP.forEach(x=>{const b=document.createElement("button");b.type="button";b.dataset.x=x;b.textContent=x+"배";b.onclick=()=>{const v=V(pi);if(x===1)delete S.speed[v.id];else S.speed[v.id]=x;put("speed/"+v.id,{v:x===1?0:x,at:Date.now()});wake();enter(pi)};$("ss").append(b)});
@@ -225,7 +231,7 @@ const wide=e=>e.scrollWidth>e.clientWidth+1,browse=()=>{hold=performance.now()+4
 
 // ── 부탁: 사진(코덱스) · 애니메(비두, 크레딧) · 조합(편집) ──
 const CR=80;let what="",mate="";      // CR = 애니메 하나(720p 상위 모델 4초)의 크레딧
-function ask(k){const p=P[pi],v=V(pi);what=k;mate="";paused=true;W[vo].pause();paint();$("sah").textContent="";$("sat").textContent=p.id+" "+p.title+" · "+(k==="사진"?"사진 더 뽑기":k==="조합"?"둘을 이어 붙이기":"딸깍");
+function ask(k){const p=P[pi],v=V(pi);what=k;mate="";paused=true;W[vo].pause();paint();$("sah").textContent="";$("sat").textContent=no(p)+" "+p.title+" · "+(k==="사진"?"사진 더 뽑기":k==="조합"?"둘을 이어 붙이기":"딸깍");
   $("sad").textContent=k==="사진"?"새 구도의 사진을 뽑아요. 크레딧은 안 써요.":k==="조합"?"「"+v.title+"」 다음에 이어질 것을 골라 주세요. 편집이라 크레딧은 안 써요.":"「"+v.title+"」"+(v.clips[0].k==="v"?"처럼":" 사진으로")+" 애니메를 뽑아요.";
   $("memo").placeholder=k==="조합"?"어떻게 이을까요? 비워 두면 얼굴로 줌인했다가 줌아웃":"바라는 점(비워도 돼요)";
   const n=$("n");n.innerHTML="";(k==="사진"?[4,8]:[1,2,4]).forEach(x=>n.add(new Option(x+"개",x)));n.value=k==="사진"?4:2;n.parentNode.hidden=k==="조합";
@@ -238,7 +244,7 @@ $("n").onchange=label;$("go").onclick=()=>V(pi).cuts?openMat():ask("애니메");
 
 // ── 지시: 비트마다(컷 줄이면 컷마다도) 적어 두면 저절로 남고(db notes/<자리> · notes/<자리>.<컷>), 한 번에 모아 보낸다. 크레딧은 여기서 승인되지 않는다 ──
 const nst=n=>!n||!n.text?"":n.done?"re":n.sent?"se":"dr",NS={dr:"안 보냄",se:"보냄",re:"답 왔어요"},nAll=id=>{const l=Object.keys(S.notes).filter(k=>k===id||k.startsWith(id+".")).map(k=>nst(S.notes[k]));return["dr","re","se"].find(x=>l.includes(x))||""},dot=s=>s?" n "+s:"";
-const draft=()=>Object.keys(S.notes).filter(k=>nst(S.notes[k])==="dr"&&spot(k)),nkey=()=>P[pi].id+(mt?"."+now().id:""),spot=k=>{const[a,c]=k.split("."),p=here().find(x=>x.id===a);if(!p)return null;let u=null;if(c)p["안"].forEach(v=>(v.cuts||[]).forEach(x=>{if(x.id===c)u=x}));return{p,u,name:p.id+" "+(u?u.title:p.title)}};
+const draft=()=>Object.keys(S.notes).filter(k=>nst(S.notes[k])==="dr"&&spot(k)),nkey=()=>P[pi].id+(mt?"."+now().id:""),spot=k=>{const[a,c]=k.split("."),p=here().find(x=>x.id===a);if(!p)return null;let u=null;if(c)p["안"].forEach(v=>(v.cuts||[]).forEach(x=>{if(x.id===c)u=x}));return{p,u,name:no(p)+" "+(u?u.title:p.title)}};
 let nk="",nT=0,nD=new Set(),nS=false;
 function paintNote(){const n=S.notes[nkey()],s=nst(n),d=draft().length;$("nb").className="nt "+s;$("nb").textContent=s?"✎ "+(s==="re"?"답: "+(n.reply||"다 했어요"):n.text):"✎ 지시";$("ns").hidden=!d;$("ns").textContent="보내기 "+d}
 function saveNote(){clearTimeout(nT);nT=0;if(!nk||!nD.has(nk))return;const k=nk;nD.delete(k);const n=S.notes[k];keep();if(!db)return;(n?db.doc("notes/"+k).set(n):db.doc("notes/"+k).delete()).catch(()=>{$("nh").textContent="저장하지 못했어요. 한 글자라도 고치면 다시 저장해요."})}
@@ -258,18 +264,18 @@ $("ng").onclick=async()=>{if(nS)return;saveNote();const l=draft();if(!l.length)r
 $("play").onclick=()=>{one=false;if(paused&&!loop&&pi===P.length-1&&ci===V(pi).clips.length-1&&clk>=cur.sec-.06){paused=false;return enter(0)}paused=!paused;if(paused)W[vo].pause();paint()};
 $("loop").onclick=()=>{one=false;paused=false;loop=!loop;loop?paint():enter(0)};      // 버튼에는 누르면 될 일을 적는다. 전체 재생 = 처음부터 쭉
 $("link").onclick=()=>{const k=lk(pi),o={"":"good",good:"bad",bad:""}[S.link[k]||""];if(o)S.link[k]=o;else delete S.link[k];put("links/"+k,{v:o,at:Date.now()});paint()};
-$("fix").onclick=()=>{const p=P[pi],f=fixed(p);if(f){S.pick[p.id]=f.id;delete S.fix[p.id]}else S.fix[p.id]=V(pi).id;put("fix/"+p.id,{v:f?"":S.fix[p.id],at:Date.now()});paint()};
+$("fix").onclick=()=>{const p=P[pi],f=fixed(p),v=V(pi);if(f&&v!==f){S.fix[p.id]=S.pick[p.id]=v.id;pk={};put("pick/now",{pick:S.pick,at:Date.now(),by:ME});put("fix/"+p.id,{v:v.id,at:Date.now()});gsig="";return paint()}if(f){S.pick[p.id]=f.id;delete S.fix[p.id]}else S.fix[p.id]=V(pi).id;put("fix/"+p.id,{v:f?"":S.fix[p.id],at:Date.now()});paint()};
 $("fold").onclick=()=>{const v=V(pi),f=!S.fold[v.id];if(f)S.fold[v.id]=true;else delete S.fold[v.id];put("folds/"+v.id,{v:f,at:Date.now()});gsig="";if(f){const l=live(P[pi]);if(l[0]&&!S.fold[l[0].id])return choose(l[0].id)}paint()};
-function mix(){let best=null;for(let t=0;t<60;t++){const k={};let bad=0,pv=null;P.forEach(p=>{const l=live(p),v=l[Math.random()*l.length|0];k[p.id]=v.id;if(pv&&S.link[pv+"~"+v.id]==="bad")bad++;pv=v.id});if(!best||bad<best.bad)best={k,bad};if(!bad&&JSON.stringify(k)!==JSON.stringify(S.pick))break}return best.k}      // 접은 안은 빼고, 별로라고 한 이음은 피한다
+function mix(){let best=null;for(let t=0;t<60;t++){const k={};let bad=0,pv=null;P.forEach(p=>{const l=fixed(p)?[fixed(p)]:live(p),v=l[Math.random()*l.length|0];k[p.id]=v.id;if(pv&&S.link[pv+"~"+v.id]==="bad")bad++;pv=v.id});if(!best||bad<best.bad)best={k,bad};if(!bad&&JSON.stringify(k)!==JSON.stringify(S.pick))break}return best.k}      // 접은 안은 빼고, 별로라고 한 이음은 피한다
 $("rnd").onclick=()=>{$("sp").hidden=true;S.pick=Object.assign({},S.pick,mix());put("pick/now",{pick:S.pick,at:Date.now(),by:ME});loop=one=false;paused=false;const f=P.findIndex(p=>live(p).length>1);enter(Math.max(0,f))};
 const total=k=>P.reduce((a,p)=>{const x=VA[k[p.id]];return a+dur(fixed(p)||x&&x.v||p["안"][0])},0);
 function paintPaths(){const b=$("pl");b.innerHTML="";const ks=Object.keys(S.paths).sort((a,c)=>S.paths[c].at-S.paths[a].at);if(!ks.length){const p=document.createElement("p");p.className="hint";p.textContent="아직 없어요.";b.append(p)}ks.forEach(k=>{const p=S.paths[k],r=document.createElement("div"),a=document.createElement("button"),x=document.createElement("button");a.type=x.type="button";a.textContent=(p["화"]&&p["화"]!==S.tab?p["화"]+"화 ":"")+p.name+" · "+total(p.pick).toFixed(0)+"초";a.onclick=()=>{S.pick=Object.assign({},S.pick,p.pick);put("pick/now",{pick:S.pick,at:Date.now(),by:ME});$("sp").hidden=true;loop=false;paused=false;if(p["화"]&&p["화"]!==S.tab&&eps().includes(p["화"])){S.tab=p["화"];sift();keep()}enter(0)};x.textContent="빼기";x.onclick=async()=>{delete S.paths[k];keep();if(db)await db.doc("paths/"+k).delete().catch(()=>{});paintPaths()};r.append(a,x);b.append(r)})}
 $("paths").onclick=()=>{paintPaths();$("sp").hidden=false};$("spx").onclick=()=>$("sp").hidden=true;$("sax").onclick=()=>$("sa").hidden=true;
 ["sa","sp","sd","se"].forEach(i=>$(i).addEventListener("click",e=>{if(e.target===$(i))$(i).hidden=true}));$("sn").addEventListener("click",e=>{if(e.target===$("sn"))shutNote()});
-$("sps").onclick=()=>{const k="p"+Date.now().toString(36),pick={};P.forEach((p,i)=>pick[p.id]=V(i).id);const nm="길 "+(Object.keys(S.paths).length+1)+" ("+P.filter(p=>p["안"].length>1).slice(-4).map(p=>p.id+"-"+num(VA[pick[p.id]].v)).join(" ")+")";S.paths[k]={name:nm,"화":S.tab,pick,at:Date.now()};put("paths/"+k,S.paths[k]);paintPaths()};
+$("sps").onclick=()=>{const k="p"+Date.now().toString(36),pick={};P.forEach((p,i)=>pick[p.id]=(fixed(p)||V(i)).id);const nm="길 "+(Object.keys(S.paths).length+1)+" ("+P.filter(p=>p["안"].length>1).slice(-4).map(p=>no(p)+"-"+num(VA[pick[p.id]].v)).join(" ")+")";S.paths[k]={name:nm,"화":S.tab,pick,at:Date.now()};put("paths/"+k,S.paths[k]);paintPaths()};
 $("sas").onclick=async()=>{const b=$("sas"),p=P[pi],n=what==="조합"?1:+$("n").value;if(!db){$("sah").textContent="여기서는 보낼 수 없어요.";return}b.disabled=true;let sent=false;
   try{const id=p.id+"_"+Date.now().toString(36),o={kind:what,"자리":p.id,from:V(pi).id,memo:$("memo").value.trim(),n,stamp:DATA.stamp,sent:Date.now(),done:false};if(what==="조합")o.with=mate;if(what==="애니메")o.credit=n*CR;if(what==="움직이기"||what==="그림재료"){const c=now(),m=mat(c,cd(V(pi)));o.cut=c.id;if(what==="움직이기"){o["재료"]=m.k==="v"?m.from:m.id;o["초"]=n;o.n=1;o.credit=n*CR/4}}await db.doc("asks/"+id).set(o);sent=true;let ping=false;
-    if(cm&&can)try{await cm.sendToClaude({anchor:await cm.anchorFor($("stage")),text:"[격자 보내기] "+DATA.name+" · 판본 "+DATA.stamp+"\n"+p.id+" "+p.title+" · "+(what==="조합"?"조합 "+o.from+" → "+mate:o.cut?now().title+" "+(o["초"]?"그림"+o["재료"].slice(1)+" 움직이기 "+o["초"]+"초, "+o.credit+"크레딧":"그림 "+n+"개 더"):what+" "+n+"개 ("+o.from+" 로"+(o.credit?", "+o.credit+"크레딧":"")+")")+"\n※ 내용은 db 「asks/"+id+"」 에 있음"});ping=true}catch(e){}
+    if(cm&&can)try{await cm.sendToClaude({anchor:await cm.anchorFor($("stage")),text:"[격자 보내기] "+DATA.name+" · 판본 "+DATA.stamp+"\n"+no(p)+" "+p.title+" · "+(what==="조합"?"조합 "+o.from+" → "+mate:o.cut?now().title+" "+(o["초"]?"그림"+o["재료"].slice(1)+" 움직이기 "+o["초"]+"초, "+o.credit+"크레딧":"그림 "+n+"개 더"):what+" "+n+"개 ("+o.from+" 로"+(o.credit?", "+o.credit+"크레딧":"")+")")+"\n※ 내용은 db 「asks/"+id+"」 에 있음"});ping=true}catch(e){}
     $("memo").value="";$("sah").textContent=ping?"보냈어요. 다 되면 여기에 후보가 늘어나요.":"저장했어요. 클로드에게 「격자 확인」이라고 말해 주세요."}catch(e){$("sah").textContent="보내지 못했어요. 다시 눌러 주세요."}
   if(sent)b.textContent="보냈어요";else label()};      // 두 번 눌려 크레딧이 두 번 나가지 않게, 보낸 뒤에는 닫았다 열어야 다시 누를 수 있다
 

@@ -5,6 +5,7 @@
   "안": [{"id": "15-2", "title": "…", "note": "한 줄 이유", 그리고 넷 중 하나
           "영상": "<mp4>", "구간": [처음초, 끝초](선택)  |  "그림": "<png>", "sec": 3, "cam": …  |  "그림들": [{"그림": …, "sec": 1, "cam": …}, …]  |  "큰컷": true(나누지 않은 큰 컷 한 장)}]
   자막은 영상에 박지 않는다. `text` 에 적으면 화면 아래에 뜬다: ["글", …](길이를 똑같이 나눔) 또는 [["글", 처음초, 끝초], …](그 시각에만)
+  새것: 콘티 맨 위의 "새것": ["204-3", …] = 마지막 말로 새로 만든 안. 화면에 하늘색으로 뜬다(확정한 칸에서도 옆에 보인다). 다음 말로 새로 만들면 통째로 바꾼다
   화: 큰 컷에 "화": 2 를 적으면 2화 탭에 나온다(없으면 1). 사람이 화면에서 옮긴 것은 db `ep/<자리>` 에 남고 그것이 이긴다
   컷 줄: 큰 컷에 `컷들` 을 적고 안에 {"id": "01e-5", "title": "컷 줄", "컷줄": true} 를 두면, 그 안은 컷을 차례로 트는 것(굽지 않는다)이 된다
   "컷들": [{"id": "flag", "title": "깃발", "sec": 3(그림일 때 길이), "text": ["자막", …](컷 길이에 맞춰 나뉜다), "쓸것": "v1",
@@ -95,15 +96,18 @@ def build(path):
                 im = Image.open(src); w, h = im.size; t = (h - w * 9 // 16) // 2; im.crop((0, t, w, t + w * 9 // 16)).resize((256, 144)).save(os.path.join(out, name), "JPEG", quality=78)
         return name
 
+    new = set(C.get("새것", []))
     spots = []
     for c in C["cuts"]:
         vs = [{"id": c["id"] + "-1", "title": "콘티", "note": "", "clips": own(c)}]
-        vs += [dict({"id": a["id"], "title": a["title"], "note": a.get("note", "")}, **({"cuts": cuts(c)} if a.get("컷줄") else {"clips": alt(c, a)})) for a in c.get("안", [])]
+        vs += [dict({"id": a["id"], "title": a["title"], "note": a.get("note", "")}, **({"n": 1} if a["id"] in new else {}), **({"cuts": cuts(c)} if a.get("컷줄") else {"clips": alt(c, a)})) for a in c.get("안", [])]
         for v in vs:
             if v["id"] in seen or not v["id"].startswith(c["id"] + "-"):
                 raise SystemExit("안 id 가 겹치거나 자리와 안 맞아요: " + v["id"])
             seen.add(v["id"]); v["t"] = v["cuts"][0]["mats"][0]["t"] if v.get("cuts") else thumb(v["id"], v["clips"])
         spots.append(dict({"id": c["id"], "title": c["title"], "안": vs}, **({"화": c["화"]} if c.get("화", 1) != 1 else {})))
+    if new - seen:
+        raise SystemExit("「새것」에 없는 안이 있어요: " + ", ".join(sorted(new - seen)))
     data = {"name": C["name"], "자리": spots, "made": time.strftime("%Y-%m-%d %H:%M")}
     data["stamp"] = hashlib.sha1(json.dumps(spots, ensure_ascii=False).encode()).hexdigest()[:6]
     page = open(os.path.join(HERE, "격자틀.html"), encoding="utf-8").read()
@@ -114,7 +118,17 @@ def build(path):
     print("자리 %d · 안 %d · 길 %d가지 · 파일 %d개 %.1fMB" % (len(spots), len(seen), n, len(files), sum(os.path.getsize(os.path.join(out, f)) for f in files) / 1e6))
 
 
+def numbers(path):
+    """화면에 보이는 번호 → 안쪽 id · 제목(차례대로 매긴다)"""
+    n = {}
+    for c in load(path)["cuts"]:
+        e = c.get("화", 1); n[e] = n.get(e, 0) + 1
+        print("%d\t%s\t%s" % (e * 100 + n[e], c["id"], c["title"]))
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--번호":
+        sys.exit(numbers(sys.argv[2]))
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     build(sys.argv[1])
