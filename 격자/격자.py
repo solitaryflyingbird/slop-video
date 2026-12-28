@@ -2,8 +2,14 @@
 """격자 — 비트마다 여러 안을 나란히 두고 고르는 페이지(폰용). 정본은 콘티.json 하나.
     python3 격자/격자.py "<작품>/콘티.json"      → <작품>/격자/(index.html · files.json · 그림 · 영상)
 격자 — 큰 컷 = 자리, 자리마다 안이 여럿. 첫 안은 언제나 콘티 그대로이고, 나머지는 큰 컷의 `안` 에 적는다:
-  "안": [{"id": "15-2", "title": "…", "note": "한 줄 이유", 그리고 셋 중 하나
-          "영상": "<mp4>", "구간": [처음초, 끝초](선택)  |  "그림": "<png>", "sec": 3, "cam": …  |  "큰컷": true(나누지 않은 큰 컷 한 장)}]
+  "안": [{"id": "15-2", "title": "…", "note": "한 줄 이유", 그리고 넷 중 하나
+          "영상": "<mp4>", "구간": [처음초, 끝초](선택)  |  "그림": "<png>", "sec": 3, "cam": …  |  "그림들": [{"그림": …, "sec": 1, "cam": …}, …]  |  "큰컷": true(나누지 않은 큰 컷 한 장)}]
+  자막은 영상에 박지 않는다. `text` 에 적으면 화면 아래에 뜬다: ["글", …](길이를 똑같이 나눔) 또는 [["글", 처음초, 끝초], …](그 시각에만)
+  화: 큰 컷에 "화": 2 를 적으면 2화 탭에 나온다(없으면 1). 사람이 화면에서 옮긴 것은 db `ep/<자리>` 에 남고 그것이 이긴다
+  컷 줄: 큰 컷에 `컷들` 을 적고 안에 {"id": "01e-5", "title": "컷 줄", "컷줄": true} 를 두면, 그 안은 컷을 차례로 트는 것(굽지 않는다)이 된다
+  "컷들": [{"id": "flag", "title": "깃발", "sec": 3(그림일 때 길이), "text": ["자막", …](컷 길이에 맞춰 나뉜다), "쓸것": "v1",
+            "그림재료": [{"id": "g1", "title": "…", "그림": "<png>", "cam": …}], "영상재료": [{"id": "v1", "title": "…", "영상": "<mp4>", "from": "g1"}]}]
+  재료 id 는 큰 컷 안에서 하나뿐이고(g = 그림, v = 영상) 다시 쓰지 않는다. 사람이 고른 재료 · 킵 · 빼기 · 길이 · 순서는 db `cuts/<안 id>` 에 남는다
   id 는 "<큰 컷 id>-<번호>"(첫 안이 -1 이라 2부터). 번호는 다시 쓰지 않는다 — 고른 길과 이음 표시가 id 로 남는다.
 """
 import hashlib, json, os, subprocess, sys, time
@@ -39,29 +45,52 @@ def build(path):
         g = lambda i: os.path.join(base, "그림", i + ".png")
         return [still(s, g(s["id"] if s.get("prompt") else c["id"]), (s["id"] if s.get("prompt") else c["id"]) + ".jpg") for s in (c.get("cuts") or [c])]
 
+    def video(src, name, cut=None):                    # 폰용으로 줄여 굽고 길이(초)를 돌려준다
+        if not os.path.exists(src):
+            raise SystemExit("영상이 없어요: " + src)
+        s, e = cut or (0, None)
+        if fresh(name, src):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(s)] + (["-t", str(e - s)] if e else []) + ["-i", src, "-an", "-vf", "scale=960:540:force_original_aspect_ratio=increase,crop=960:540,setsar=1",
+                            "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-tune", "animation", "-g", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", os.path.join(out, name)], check=True)
+        return round(float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", os.path.join(out, name)]).decode()), 2)
+
+    def cuts(c):                                       # 컷 줄: 컷마다 그림재료 · 영상재료를 따로
+        ids, res = set(), []
+        for k in c["컷들"]:
+            ms = []
+            for m in k.get("그림재료", []) + k.get("영상재료", []):
+                if m["id"] in ids or m["id"][0] != ("v" if m.get("영상") else "g"):
+                    raise SystemExit("재료 id 가 겹치거나 g · v 가 아니에요: " + m["id"])
+                ids.add(m["id"]); f = c["id"] + "_" + m["id"]
+                if m.get("영상"):
+                    x = {"k": "v", "src": f + ".mp4", "sec": video(os.path.join(base, m["영상"]), f + ".mp4")}
+                else:
+                    x = dict(pic(os.path.join(base, m["그림"]), f + ".jpg"), cam=m.get("cam") or [[.5, .5, 1], [.5, .5, .94]])
+                ms.append(dict(x, id=m["id"], title=m.get("title", k["title"]), t=thumb(f, [dict(x, sec=x.get("sec", 1))], .3), **({"from": m["from"]} if m.get("from") else {})))
+            if not ms or (k.get("쓸것") and k["쓸것"] not in [m["id"] for m in ms]):
+                raise SystemExit("컷에 쓸 재료가 없어요: " + k["id"])
+            res.append({"id": k["id"], "title": k["title"], "sec": k.get("sec", 3), "text": k.get("text", []), "def": k.get("쓸것") or ms[0]["id"], "mats": ms})
+        return res
+
     def alt(c, a):
         if a.get("영상"):
             src, name = os.path.join(base, a["영상"]), a["id"] + ".mp4"
-            if not os.path.exists(src):
-                raise SystemExit("영상이 없어요: " + src)
-            s, e = a.get("구간") or (0, None)
-            if fresh(name, src):
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(s)] + (["-t", str(e - s)] if e else []) + ["-i", src, "-an", "-vf", "scale=960:540:force_original_aspect_ratio=increase,crop=960:540,setsar=1",
-                                "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-tune", "animation", "-g", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", os.path.join(out, name)], check=True)
-            sec = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", os.path.join(out, name)]).decode())
-            return [{"k": "v", "src": name, "sec": round(sec, 2), "text": a.get("text", c.get("text") or [t for s in c.get("cuts", []) for t in s.get("text", [])])}]
+            sec = video(src, name, a.get("구간"))
+            return [{"k": "v", "src": name, "sec": sec, "text": a.get("text", c.get("text") or [t for s in c.get("cuts", []) for t in s.get("text", [])])}]
         if a.get("큰컷"):
             return [still(c, os.path.join(base, "그림", c["id"] + ".png"), c["id"] + ".jpg")]
         if a.get("그림"):
             return [still(dict({"sec": c["sec"], "text": c.get("text", [])}, **a), os.path.join(base, a["그림"]), a["id"] + ".jpg")]
-        raise SystemExit(a["id"] + ": 영상 · 그림 · 큰컷 가운데 하나가 있어야 해요")
+        if a.get("그림들"):                              # 여러 장을 이어서 한 안으로
+            return [still(dict({"sec": c["sec"]}, **g), os.path.join(base, g["그림"]), a["id"] + chr(97 + i) + ".jpg") for i, g in enumerate(a["그림들"])]
+        raise SystemExit(a["id"] + ": 영상 · 그림 · 그림들 · 큰컷 가운데 하나가 있어야 해요")
 
-    def thumb(vid, clips):
+    def thumb(vid, clips, at=.9):
         name, c = vid + "_t.jpg", max(clips, key=lambda k: k["sec"])
         src = os.path.join(out, c["src"])
         if fresh(name, src):
             if c["k"] == "v":
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % (c["sec"] * .9), "-i", src, "-frames:v", "1", "-vf", "scale=256:-2", "-q:v", "5", os.path.join(out, name)], check=True)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % (c["sec"] * at), "-i", src, "-frames:v", "1", "-vf", "scale=256:-2", "-q:v", "5", os.path.join(out, name)], check=True)
             else:
                 im = Image.open(src); w, h = im.size; t = (h - w * 9 // 16) // 2; im.crop((0, t, w, t + w * 9 // 16)).resize((256, 144)).save(os.path.join(out, name), "JPEG", quality=78)
         return name
@@ -69,12 +98,12 @@ def build(path):
     spots = []
     for c in C["cuts"]:
         vs = [{"id": c["id"] + "-1", "title": "콘티", "note": "", "clips": own(c)}]
-        vs += [{"id": a["id"], "title": a["title"], "note": a.get("note", ""), "clips": alt(c, a)} for a in c.get("안", [])]
+        vs += [dict({"id": a["id"], "title": a["title"], "note": a.get("note", "")}, **({"cuts": cuts(c)} if a.get("컷줄") else {"clips": alt(c, a)})) for a in c.get("안", [])]
         for v in vs:
             if v["id"] in seen or not v["id"].startswith(c["id"] + "-"):
                 raise SystemExit("안 id 가 겹치거나 자리와 안 맞아요: " + v["id"])
-            seen.add(v["id"]); v["t"] = thumb(v["id"], v["clips"])
-        spots.append({"id": c["id"], "title": c["title"], "안": vs})
+            seen.add(v["id"]); v["t"] = v["cuts"][0]["mats"][0]["t"] if v.get("cuts") else thumb(v["id"], v["clips"])
+        spots.append(dict({"id": c["id"], "title": c["title"], "안": vs}, **({"화": c["화"]} if c.get("화", 1) != 1 else {})))
     data = {"name": C["name"], "자리": spots, "made": time.strftime("%Y-%m-%d %H:%M")}
     data["stamp"] = hashlib.sha1(json.dumps(spots, ensure_ascii=False).encode()).hexdigest()[:6]
     page = open(os.path.join(HERE, "격자틀.html"), encoding="utf-8").read()

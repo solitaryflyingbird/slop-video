@@ -7,8 +7,9 @@
  --body:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;--disp:"Black Han Sans","Noto Sans KR",sans-serif;color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;overscroll-behavior:none}
-.app{max-width:760px;margin:0 auto;height:100vh;height:100dvh;box-sizing:border-box;display:grid;grid-template-rows:auto auto auto minmax(100px,1fr) auto;gap:8px;padding-block:6px max(10px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:760px;margin:0 auto;height:100vh;height:100dvh;box-sizing:border-box;display:grid;grid-template-rows:auto auto auto auto minmax(92px,1fr) auto;gap:8px;padding-block:6px max(10px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .app>*{min-width:0}
+#ep{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}#dl{font-size:14px;color:var(--bad)}#dl.un{color:var(--ink);background:var(--sun);border-color:var(--sun)}#dw{display:grid;gap:8px}#dw button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font-size:14px}#dw em{font-style:normal;color:var(--sun)}#et{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#et::-webkit-scrollbar{display:none}#et button{flex:0 0 auto;min-width:64px}#et .on{background:var(--sun);color:var(--ink);border-color:var(--sun)}#ef{font-size:14px}#ec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ec .on{border-color:var(--sun);color:var(--sun)}
 #stage{position:relative;aspect-ratio:16/9;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px))) calc(-1*max(16px,env(safe-area-inset-right,0px)));background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 @media (min-width:760px){#stage{margin-inline:0;border-radius:8px}}
 #mv{position:absolute;inset:0}
@@ -17,6 +18,12 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 #tag{position:absolute;left:10px;top:10px;background:rgba(15,10,22,.78);padding:4px 10px;border-radius:8px;font-size:14px;font-weight:700;pointer-events:none;max-width:calc(100% - 92px);box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sv{position:absolute;right:6px;top:4px;min-width:62px;padding:0 8px;background:rgba(15,10,22,.78);border-color:transparent;font-size:15px}#sv.on{color:var(--sun);border-color:var(--sun)}
 #ss{position:absolute;inset:auto 6px 8px;display:flex;gap:5px}#ss button{flex:1 1 0;min-width:0;padding:0;font-size:14px;background:rgba(15,10,22,.86)}#ss .on{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+/* 지시: 화면 아래 왼쪽 = 이 비트에 적기, 오른쪽 = 적어 둔 것 모아 보내기(적은 것이 있을 때만) */
+.nt{position:absolute;bottom:8px;background:rgba(15,10,22,.82);border-color:transparent;font-size:14px;min-height:44px}#nb{left:6px;max-width:calc(100% - 130px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ns{right:6px;background:var(--sun);color:var(--ink)}#ss:not([hidden])~.nt{display:none}
+#nb.dr{color:var(--sun);border-color:var(--sun)}#nb.re{color:var(--good);border-color:var(--good)}
+#gh button,#cl button{position:relative}#gh .n::after,#cl .n::after{content:"";position:absolute;right:8px;top:4px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg);background:var(--muted)}#gh .n.dr::after,#cl .n.dr::after{background:var(--sun)}#gh .n.re::after,#cl .n.re::after{background:var(--good)}
+#nc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#nc button{flex:0 0 auto;font-size:14px}#nc .on{border-color:var(--sun);color:var(--sun)}#nr{border-left:3px solid var(--good);padding-left:10px;white-space:pre-wrap}
+#nl{display:grid;gap:6px}#nl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;text-align:left;align-items:center;font-weight:400;font-size:14px}#nl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nl em{font-style:normal;color:var(--muted)}#nl .dr em{color:var(--sun)}#nl .re em{color:var(--good)}
 #pz{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;pointer-events:none;text-shadow:0 2px 12px #000}
 #pr{position:absolute;left:0;bottom:0;height:3px;background:var(--sun);width:0}
 #cap{min-height:2.9em;line-height:1.45;font-size:16px;text-wrap:pretty;margin:0}
@@ -47,13 +54,30 @@ select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li
 .ln{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ln label{display:flex;gap:8px;align-items:center;min-height:46px}.ln input{width:22px;height:22px;accent-color:var(--sun)}
 .paths{display:grid;gap:8px}.paths>div{display:grid;grid-template-columns:1fr auto;gap:8px}.paths button{text-align:left}
 .hint{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
-@media (orientation:landscape) and (max-height:520px){.app{max-width:none;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto 1fr;column-gap:12px}#stage{grid-row:1/4;width:100%;margin:0;align-self:center}#gw{display:none}.ctl{align-self:end}.r{grid-template-columns:1fr 1fr}#cap{font-size:14px}.vs button{flex-basis:104px}.vs button.add{flex-basis:80px}#go,#mixb,#fix{min-height:50px}#mixb,#fix{font-size:14px;padding:0 2px}#go{font-size:22px}}
+/* 컷 재료: 격자 자리에 컷 줄과 그 컷의 그림재료 · 영상재료가 들어온다 */
+#mat{display:none;grid-row:3/7;grid-template-rows:auto auto auto auto;gap:8px;align-content:start;overflow-y:auto;scrollbar-width:none}#mat::-webkit-scrollbar{display:none}
+.app.mt #mat{display:grid}.app.mt>#vs,.app.mt>#gw,.app.mt>.ctl,.app.mt>#ep{display:none}
+#cl button{flex-basis:88px}#cl button.sel{border-color:var(--sun)}#cl button.now span.i{outline:2px solid var(--fg);outline-offset:-2px}#cl button.off,#ml button.off{opacity:.38}
+#cl b,#ml b{font-size:12px}#ml button{flex-basis:118px}#ml button.kp b{color:var(--sun)}#ml p{align-self:center;min-height:70px;display:grid;align-content:center}
+.tb{display:grid;grid-template-columns:.8fr 1.2fr 1.2fr .8fr;gap:8px}.tb button{padding:0 4px;font-size:14px}.tb .on{border-color:var(--sun);color:var(--sun)}
+.ac{display:grid;grid-template-columns:1fr 1fr 1fr 1.7fr;gap:8px}.ac button{padding:0 4px;min-height:56px;font-size:15px}.ac .on{color:var(--sun);border-color:var(--sun)}#mgo{background:var(--sun);color:var(--ink);border-color:var(--sun);font-weight:800;font-size:16px}
+.paths>div.st{display:grid;grid-template-columns:1fr 56px 84px 56px;gap:8px;align-items:center}.app.mt #sv,.app.mt #ss{display:none}.st output{text-align:center}.st button{text-align:center!important}.st output{text-align:center;font-variant-numeric:tabular-nums}
+@media (orientation:landscape) and (max-height:520px){.app{max-width:none;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto auto 1fr;column-gap:12px;row-gap:5px}#ep{grid-column:2}#ep button{min-height:44px}#et button{min-width:52px;padding:0 6px}#ef{padding:0 8px}#stage{grid-column:1;grid-row:1/5;width:100%;margin:0;align-self:center}#gw{display:none}.ctl{align-self:end}.r{grid-template-columns:1fr 1fr}#cap{font-size:14px}.vs button{flex-basis:104px}.vs button.add{flex-basis:80px}#go,#mixb,#fix{min-height:50px}#mixb,#fix{font-size:14px;padding:0 2px}#go{font-size:22px}#mat{grid-row:2/4;grid-column:2}.ac{grid-template-columns:1fr 1fr}.app.mt{grid-template-rows:auto 1fr}.app.mt #stage{grid-row:1/3}.app.mt #mat{grid-row:2}}
+/* 마우스가 있는 PC: 칸이 많아지면 스크롤바를 잡거나 휠로 옆으로 넘긴다 */
+@media (hover:hover) and (pointer:fine){#gw,.vs,#et,#nc,#mat{scrollbar-width:auto}#gw::-webkit-scrollbar,.vs::-webkit-scrollbar,#et::-webkit-scrollbar,#nc::-webkit-scrollbar,#mat::-webkit-scrollbar{display:block;width:12px;height:12px;background:var(--panel);border-radius:6px}
+ #gw::-webkit-scrollbar-thumb,.vs::-webkit-scrollbar-thumb,#et::-webkit-scrollbar-thumb,#nc::-webkit-scrollbar-thumb,#mat::-webkit-scrollbar-thumb{background:var(--muted);border-radius:6px;border:2px solid var(--panel)}#gw::-webkit-scrollbar-corner{background:var(--panel)}.vs{scroll-snap-type:none}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px) and (min-height:521px){.app{max-width:1200px;grid-template-rows:auto auto auto auto minmax(124px,1fr) auto}#stage{justify-self:center;width:min(760px,max(480px,calc((100dvh - 500px)*16/9)))}#cap{text-align:center;min-height:1.45em}#vs{min-height:104px}}
 </style>
 <div class="app">
-  <div id="stage" role="group" aria-label="지금 비트"><div id="mv"><img id="i0" alt=""><img id="i1" alt=""><video id="v0" muted playsinline preload="auto"></video><video id="v1" muted playsinline preload="auto"></video></div><span id="tag"></span><span id="pz" hidden>▶</span><span id="pr"></span><button id="sv" type="button" aria-expanded="false" aria-controls="ss"></button><div id="ss" role="group" aria-label="이 컷의 속도" hidden></div></div>
+  <div id="ep"><div id="et" role="group" aria-label="몇 화"></div><button id="ef" type="button"></button><button id="dl" type="button">삭제</button></div>
+  <div id="stage" role="group" aria-label="지금 비트"><div id="mv"><img id="i0" alt=""><img id="i1" alt=""><video id="v0" muted playsinline preload="auto"></video><video id="v1" muted playsinline preload="auto"></video></div><span id="tag"></span><span id="pz" hidden>▶</span><span id="pr"></span><button id="sv" type="button" aria-expanded="false" aria-controls="ss"></button><div id="ss" role="group" aria-label="이 컷의 속도" hidden></div><button id="nb" class="nt" type="button"></button><button id="ns" class="nt" type="button" hidden></button></div>
   <p id="cap"></p>
   <div class="vs" id="vs" aria-label="이 비트의 안"></div>
   <div id="gw" aria-label="격자"><div id="gi"><div id="gh"></div><svg id="g" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+  <div id="mat" role="group" aria-label="컷과 재료"><div class="vs" id="cl" aria-label="컷 줄"></div>
+    <div class="tb"><button id="mx" type="button">격자로</button><button id="tg" type="button"></button><button id="tv" type="button"></button><button id="mp" type="button"></button></div>
+    <div class="vs" id="ml" aria-label="이 컷의 재료"></div>
+    <div class="ac"><button id="mk" type="button"></button><button id="md" type="button">빼기</button><button id="me" type="button">다듬기</button><button id="mgo" type="button"></button></div></div>
   <div class="ctl">
     <div class="r"><button id="play" type="button"></button><button id="loop" type="button"></button><button id="fold" type="button"></button><button id="paths" type="button">길 모음</button></div>
     <div class="r3"><button id="mixb" type="button">조합</button><button id="fix" type="button"></button><button id="go" type="button">딸깍</button></div>
@@ -62,19 +86,31 @@ select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li
 <div class="sheet" id="sa" hidden><div role="dialog" aria-labelledby="sat"><h2 id="sat"></h2><p class="hint" id="sad"></p><div class="vs" id="two"></div><textarea id="memo" aria-label="바라는 점"></textarea>
   <div class="ln"><select id="n" aria-label="몇 개"></select></div>
   <div class="r2"><button id="sax" type="button">닫기</button><button class="pri" id="sas" type="button"></button></div><p class="hint" id="sah" role="status"></p></div></div>
+<div class="sheet" id="sd" hidden><div role="dialog" aria-labelledby="sdt"><h2 id="sdt"></h2><div id="sdr" class="paths" style="gap:10px"></div>
+  <div class="r3" style="grid-template-columns:repeat(3,1fr)"><button id="ml1" type="button">앞으로 옮기기</button><button id="ml2" type="button">뒤로 옮기기</button><button id="mo" type="button"></button></div><button class="pri" id="sdx" type="button">다 됐어요</button></div></div>
+<div class="sheet" id="sn" hidden><div role="dialog" aria-labelledby="snt"><h2 id="snt"></h2><div id="nc" role="group" aria-label="어디에 지시할까요"></div><p class="hint" id="nr"></p>
+  <textarea id="nx" aria-label="지시" placeholder="예: 더 빨리 돌게. 창이 부러지는 게 잘 보이게."></textarea><p class="hint" id="nh" role="status"></p><div id="nl" aria-label="적어 둔 지시"></div>
+  <div class="r2"><button id="nz" type="button">닫기</button><button class="pri" id="ng" type="button"></button></div></div></div>
+<div class="sheet" id="se" hidden><div role="dialog" aria-labelledby="set"><h2 id="set"></h2><p class="hint">이 칸이 나올 화를 골라 주세요. 고른 안과 확정은 그대로 따라가요.</p><div id="ec"></div><div id="dw"></div><button id="sex" type="button">닫기</button></div></div>
 <div class="sheet" id="sp" hidden><div role="dialog" aria-label="길 모음"><h2>길 모음</h2><p class="hint">지금 고른 안들이 길 하나예요. 이름을 붙여 두면 언제든 돌아올 수 있어요.</p><div class="paths" id="pl"></div>
   <div class="r2"><button id="link" type="button"></button><button id="rnd" type="button">아무 길이나 틀기</button></div>
   <div class="r2"><button id="spx" type="button">닫기</button><button class="pri" id="sps" type="button">지금 길 저장</button></div></div></div>
 <script>
-const DATA=__DATA__,P=DATA["자리"],$=i=>document.getElementById(i),VA={};P.forEach((p,i)=>p["안"].forEach((v,j)=>{VA[v.id]={v,i,j}}));
-const LS="slop-grid-"+DATA.name,num=v=>v.id.split("-").pop()-1||"";      // 콘티(-1)는 번호가 없고 애니메가 1부터
-let S={pick:{},fold:{},link:{},paths:{},fix:{},speed:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
-let db=null,cm=null,can=false,pi=0,loop=false,paused=false;
+const DATA=__DATA__,ALL=DATA["자리"],$=i=>document.getElementById(i),VA={};let P=ALL;      // P · VA 는 지금 보는 화의 칸만(sift 가 다시 짠다)
+const ME=Math.random().toString(36).slice(2),LS="slop-grid-"+DATA.name,num=v=>v.id.split("-").pop()-1||"";      // 콘티(-1)는 번호가 없고 애니메가 1부터
+let S={pick:{},fold:{},link:{},paths:{},fix:{},speed:{},cuts:{},ep:{},del:{},notes:{},tab:1};try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
+let mt=false,sc="",tab="i",db=null,cm=null,can=false,pi=0,loop=false,paused=false;
 const fixed=p=>{const x=VA[S.fix[p.id]];return x&&P[x.i]===p?x.v:null};
 const live=p=>{const f=fixed(p);if(f)return[f];const l=p["안"].filter(v=>!S.fold[v.id]);return l.length?l:p["안"]};
 const V=i=>{const p=P[i],f=fixed(p);if(f)return f;const x=VA[S.pick[p.id]];return x&&x.i===i?x.v:p["안"][0]};
 const SP=[.5,.75,1,1.25,1.5,2],sp=v=>SP.includes(S.speed[v.id])?S.speed[v.id]:1;      // 안마다 재생 속도
-const sec=v=>v.clips.reduce((a,c)=>a+c.sec,0),dur=v=>sec(v)/sp(v),lk=i=>i>0?V(i-1).id+"~"+V(i).id:"";
+// ── 컷 줄: 안의 clips 를 굽지 않고 그때그때 짠다. 사람이 정한 것(순서 · 쓸 재료 · 킵 · 빼기 · 길이)은 S.cuts[안 id] ──
+const cd=v=>{const d=S.cuts[v.id]||{};return{order:d.order||[],off:d.off||{},use:d.use||{},keep:d.keep||{},drop:d.drop||{},len:d.len||{},from:d.from||{},rate:d.rate||{}}};
+function row(v,d){const o=[...new Set(d.order)].map(i=>v.cuts.find(c=>c.id===i)).filter(Boolean);v.cuts.forEach((c,i)=>{if(!o.includes(c))o.splice(i?o.indexOf(v.cuts[i-1])+1:0,0,c)});return o}      // 나중에 더한 컷은 제 앞 컷 다음에
+function mat(c,d){const g=i=>c.mats.find(m=>m.id===i&&!d.drop[i]),l=c.mats.filter(m=>!d.drop[m.id]);return g(d.use[c.id])||g(c.def)||l.find(m=>m.k==="v")||l.find(m=>d.keep[m.id])||l[0]||c.mats[0]}
+function clip(c,m,d){const o={k:m.k,src:m.src,cut:c.id,mat:m.id,text:c.text};if(m.k==="i")return Object.assign(o,{r:m.r,cam:m.cam,sec:d.len[m.id]||c.sec});o.s=Math.min(d.from[m.id]||0,m.sec-.5);o.q=d.rate[m.id]||1;o.sec=Math.min(m.sec-o.s,d.len[m.id]||99);return o}
+ALL.forEach(p=>p["안"].forEach(v=>{if(!v.cuts)return;let k,c;Object.defineProperty(v,"clips",{get(){const n=JSON.stringify(S.cuts[v.id]||0);if(n!==k){const d=cd(v);k=n;c=row(v,d).filter(x=>!d.off[x.id]).map(x=>clip(x,mat(x,d),d));if(!c.length)c=[clip(v.cuts[0],mat(v.cuts[0],d),d)]}return c}})}));
+const ln=c=>c.sec/(c.q||1),sec=v=>v.clips.reduce((a,c)=>a+ln(c),0),dur=v=>sec(v)/sp(v),lk=i=>i>0?V(i-1).id+"~"+V(i).id:"";
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 async function put(path,o){keep();if(db)try{await db.doc(path).set(o)}catch(e){flash("저장하지 못했어요")}}
 let ft=0;function flash(t){$("cap").textContent=t;ft=performance.now()+1600}
@@ -88,43 +124,88 @@ function cam(c,u){u=u*u*(3-2*u);const[a,b]=c.cam,m=i=>a[i]+(b[i]-a[i])*u,w=Math.
 async function ready(v,src){if(v.dataset.s!==src){v.dataset.s=src;const u=await blob(src);if(v.dataset.s!==src)return;v.src=u;v.load();await until(v,"loadeddata",6000)}else if(v.readyState<2)await until(v,"loadeddata",6000)}
 async function start(i,me){busy=true;const c=V(pi).clips[i];
   if(c.k==="i"){await pre(c.src);if(me!==run)return;const n=I[1-io];if(n.getAttribute("src")!==c.src)n.src=c.src;n.style.transform=cam(c,0);await n.decode().catch(()=>{});if(me!==run)return;n.classList.add("on");I[io].classList.remove("on");io=1-io;W.forEach(v=>{v.classList.remove("on");v.pause()})}
-  else{const v=W[1-vo];await ready(v,c.src);if(me!==run)return;if(v.currentTime>.02){v.currentTime=0;await until(v,"seeked",700)}if(me!==run)return;v.playbackRate=sp(V(pi));if(!paused)await v.play().catch(()=>{});if(me!==run)return;v.classList.add("on");W[vo].classList.remove("on");W[vo].pause();vo=1-vo;I.forEach(x=>x.classList.remove("on"))}
-  ci=i;cur=c;clk=0;last=performance.now();busy=false;
-  const cs=V(pi).clips,n=i+1<cs.length?cs[i+1]:loop?cs[0]:pi+1<P.length?V(pi+1).clips[0]:null;if(n){if(n.k==="i")pre(n.src);else if(n!==c)ready(W[1-vo],n.src)}}
+  else{const v=W[1-vo];await ready(v,c.src);if(me!==run)return;if(Math.abs(v.currentTime-(c.s||0))>.02){v.currentTime=c.s||0;await until(v,"seeked",700)}if(me!==run)return;v.playbackRate=sp(V(pi))*(c.q||1);if(!paused)await v.play().catch(()=>{});if(me!==run)return;v.classList.add("on");W[vo].classList.remove("on");W[vo].pause();vo=1-vo;I.forEach(x=>x.classList.remove("on"))}
+  ci=i;cur=c;clk=0;last=performance.now();busy=false;if(mt)mark();
+  const cs=V(pi).clips,n=i+1<cs.length?cs[i+1]:loop||mt?cs[0]:pi+1<P.length?V(pi+1).clips[0]:null;if(n){if(n.k==="i")pre(n.src);else if(n!==c)ready(W[1-vo],n.src)}}
+// 멈춘 채로 무엇을 누르면 그 장면만 한 번 틀고 다시 멈춘다(one). 이어서 다 보는 것은 재생 · 전체 재생 버튼으로만
+let one=false;const wake=()=>{if(paused)one=!loop;paused=false};
 let pid="";function enter(i){pi=Math.max(0,Math.min(P.length-1,i));pid=V(pi).id;run++;paint();start(0,run)}
 function tick(t){requestAnimationFrame(tick);if(busy||!cur)return;const dt=Math.min(.1,(t-last)/1000);last=t;let u;
-  if(cur.k==="v"){const v=W[vo],q=sp(V(pi));if(v.playbackRate!==q)v.playbackRate=q;if(!paused&&v.paused&&!v.ended)v.play().catch(()=>{});clk=v.ended?cur.sec:v.currentTime;u=clk/cur.sec;if(clk>=cur.sec-.05)u=1}
+  if(cur.k==="v"){const v=W[vo],q=sp(V(pi))*(cur.q||1);if(v.playbackRate!==q)v.playbackRate=q;if(!paused&&v.paused&&!v.ended)v.play().catch(()=>{});clk=v.ended?cur.sec:Math.max(0,v.currentTime-(cur.s||0));u=clk/cur.sec;if(clk>=cur.sec-.05)u=1}
   else{if(!paused)clk+=dt*sp(V(pi));u=Math.min(1,clk/cur.sec);I[io].style.transform=cam(cur,u)}
-  const cs=V(pi).clips,tot=sec(V(pi)),be=cs.slice(0,ci).reduce((a,c)=>a+c.sec,0);$("pr").style.width=100*Math.min(1,(be+clk)/tot)+"%";
-  if(t>ft){const x=cur.text||[];const s=x.length?x[Math.min(x.length-1,Math.floor(Math.min(.999,u)*x.length))]:"";if($("cap").textContent!==s)$("cap").textContent=s}
-  if(u>=1&&!paused){if(ci+1<cs.length)start(ci+1,run);else if(loop)start(0,run);else if(pi+1<P.length)enter(pi+1);else{paused=true;paint()}}}
-function choose(id){const x=VA[id];S.pick[P[x.i].id]=id;put("pick/now",{pick:S.pick,at:Date.now()});paused=false;enter(x.i)}
+  const cs=V(pi).clips,tot=sec(V(pi)),be=cs.slice(0,ci).reduce((a,c)=>a+ln(c),0);$("pr").style.width=100*Math.min(1,(be+clk/(cur.q||1))/tot)+"%";
+  if(t>ft){const x=cur.text||[];const s=Array.isArray(x[0])?(x.find(k=>u*cur.sec>=k[1]&&u*cur.sec<k[2])||[""])[0]:x.length?x[Math.min(x.length-1,Math.floor(Math.min(.999,u)*x.length))]:"";if($("cap").textContent!==s)$("cap").textContent=s}
+  if(u>=1&&!paused){if(ci+1<cs.length)start(ci+1,run);else if(loop||mt)start(0,run);else if(one){paused=true;W[vo].pause();paint()}else if(pi+1<P.length)enter(pi+1);else{paused=true;paint()}}}
+function choose(id){const x=VA[id];S.pick[P[x.i].id]=id;put("pick/now",{pick:S.pick,at:Date.now(),by:ME});wake();enter(x.i)}
 
 // ── 그리기 ──
-const CX=76,RY=26,Y0=9,TOP=18;let gsig="";
-const head=$("gh");P.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.append(document.createElement("i"),document.createElement("span"));b.onclick=()=>open(i);head.append(b)});
+const CX=76,RY=26,Y0=9,TOP=18;let gsig="",gat="",hold=0;      // gat = 격자를 맞춰 둔 칸(그대로면 안 움직인다), hold = 손으로 훑어보는 동안은 재생이 넘어가도 끌고 가지 않는다
+const head=$("gh");
+// ── 화: 탭은 이 기기에서만 기억하고(S.tab), 칸이 몇 화인지는 db ep/<자리> 가 콘티의 「화」를 이긴다 ──
+const epo=p=>S.ep[p.id]||p["화"]||1,here=()=>{const l=ALL.filter(p=>!S.del[p.id]);return l.length?l:ALL},eps=()=>[...new Set(here().map(epo))].sort((a,b)=>a-b),was={};
+function sift(){const l=eps();if(!l.includes(S.tab))S.tab=l[0];P=here().filter(p=>epo(p)===S.tab);Object.keys(VA).forEach(k=>delete VA[k]);P.forEach((p,i)=>p["안"].forEach((v,j)=>{VA[v.id]={v,i,j}}));gsig="";
+  head.innerHTML="";P.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.append(document.createElement("i"),document.createElement("span"));b.onclick=()=>open(i);head.append(b)});
+  $("et").innerHTML="";l.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n+"화";b.className=n===S.tab?"on":"";b.setAttribute("aria-pressed",n===S.tab);b.onclick=()=>{if(n!==S.tab)turnEp(n)};$("et").append(b)})}
+function turnEp(n){was[S.tab]=P[pi].id;S.tab=n;sift();keep();wake();enter(Math.max(0,P.findIndex(p=>p.id===was[n])))}
+function resift(){const id=P[pi].id,o=P.map(p=>p.id).join();sift();const n=P.map(p=>p.id).join();if(n===o)return paint();const i=P.findIndex(p=>p.id===id);if(i<0)return enter(Math.min(pi,P.length-1));pi=i;paint()}      // 보던 칸은 끊지 않는다
+function askEp(){const p=P[pi],l=eps(),g=$("ec");$("set").textContent=p.id+" "+p.title+" · 몇 화에 나올까요?";g.innerHTML="";[...l,l[l.length-1]+1].forEach((n,k)=>{const b=document.createElement("button"),on=n===epo(p);b.type="button";b.textContent=n+"화"+(k===l.length?" 새로":"");b.className=on?"on":"";b.onclick=()=>{$("se").hidden=true;if(on)return;S.ep[p.id]=n;put("ep/"+p.id,{v:n,at:Date.now()});resift();flash(p.id+" "+p.title+" 칸을 "+n+"화로 옮겼어요")};g.append(b)});listGone();$("se").hidden=false}
+// ── 칸 삭제: 누르면 바로 사라진다(db del/<자리>). 파일은 남아 있어 되돌릴 수 있고, 콘티에서 빼고 치우는 것은 클로드가 한다 ──
+let un="",uT=0;function undoOff(){clearTimeout(uT);un="";$("dl").className="";$("dl").textContent="삭제";$("dl").disabled=here().length<2}
+function back(id){const p=ALL.find(x=>x.id===id);undoOff();delete S.del[id];put("del/"+id,{v:false,at:Date.now()});S.tab=epo(p);sift();keep();wake();enter(P.indexOf(p));undoOff();flash(p.id+" "+p.title+" 칸을 되돌렸어요")}
+function listGone(){const l=ALL.filter(p=>S.del[p.id]),w=$("dw");w.innerHTML="";w.hidden=!l.length;if(!l.length)return;const h=document.createElement("p");h.className="hint";h.textContent="지운 칸이에요. 누르면 돌아와요.";w.append(h);l.forEach(p=>{const b=document.createElement("button"),a=document.createElement("span"),e=document.createElement("em");b.type="button";a.textContent=p.id+" "+p.title;e.textContent="되돌리기";b.append(a,e);b.onclick=()=>{$("se").hidden=true;back(p.id)};w.append(b)})}
+$("dl").onclick=()=>{if(un)return back(un);const p=P[pi];if(here().length<2)return;S.del[p.id]=true;put("del/"+p.id,{v:true,at:Date.now(),title:p.title});resift();undoOff();un=p.id;$("dl").className="un";$("dl").textContent="되돌리기";$("dl").disabled=false;uT=setTimeout(undoOff,6000);flash(p.id+" "+p.title+" 칸을 지웠어요")};
+$("ef").onclick=askEp;$("sex").onclick=()=>$("se").hidden=true;
 // 누르면 거기서부터 튼다. 전체 재생인지 이 비트만인지는 버튼으로만 바뀐다. 콘티가 골라져 있으면 애니메로, 이 비트만 볼 때 같은 칸을 또 누르면 콘티로
-const seen={};function open(i){const p=P[i],v=V(i),c=p["안"][0];paused=false;if(fixed(p))return enter(i);
+const seen={};function open(i){const p=P[i],v=V(i),c=p["안"][0];wake();if(fixed(p))return enter(i);
   const l=live(p).filter(a=>a!==c);if(!l.length){enter(i);return loop&&flash("아직 애니메가 없어요. 딸깍을 누르면 뽑아요.")}
   if(v!==c){if(i!==pi||!loop)return enter(i);seen[p.id]=v;return choose(c.id)}
   choose((l.includes(seen[p.id])?seen[p.id]:l.find(a=>a.clips[0].k==="v")||l[0]).id)}
 function grid(){const rows=p=>fixed(p)?0:p["안"].length-1,mx=Math.max(...P.map(rows)),w=CX*P.length,h=TOP+RY*mx+4,g=$("g");g.setAttribute("width",w);g.setAttribute("height",h);
   const y=(i,v)=>{const j=P[i]["안"].indexOf(v);return fixed(P[i])||!j?Y0:TOP+RY*(j-.5)},X=i=>CX*i+CX/2,C=n=>`var(--${n})`;let o=`<rect x="${CX*pi}" y="-8" width="${CX}" height="${h+6}" rx="8" fill="${C("panel")}"/>`;
   for(let i=1;i<P.length;i++){const k=S.link[lk(i)];o+=`<line x1="${X(i-1)}" y1="${y(i-1,V(i-1))}" x2="${X(i)}" y2="${y(i,V(i))}" stroke="${C(k==="good"?"good":k==="bad"?"bad":"sun")}" stroke-width="3" ${k==="bad"?'stroke-dasharray="4 5"':""}/>`}
-  P.forEach((p,i)=>{const f=fixed(p),b=head.children[i],now=V(i);b.className=(i===pi?"now ":"")+(f?"fix":now===p["안"][0]?"on":"");b.firstChild.style.backgroundImage=`url("${(f||p["안"][0]).t}")`;b.lastChild.textContent=f?"확정":p.id;b.setAttribute("aria-label",p.id+" "+p.title+(f?" 확정":" 콘티, 누르면 애니메"));
+  P.forEach((p,i)=>{const f=fixed(p),b=head.children[i],now=V(i);b.className=(i===pi?"now ":"")+(f?"fix":now===p["안"][0]?"on":"")+dot(nAll(p.id));b.firstChild.style.backgroundImage=`url("${(f||p["안"][0]).t}")`;b.lastChild.textContent=f?"확정":p.id;b.setAttribute("aria-label",p.id+" "+p.title+(f?" 확정":" 콘티, 누르면 애니메"));
     if(f||now===p["안"][0])o+=`<circle cx="${X(i)}" cy="${Y0}" r="5" fill="${C("sun")}"/>`;if(f)return;
     p["안"].slice(1).forEach(v=>{const q=y(i,v),on=v===now;o+=`<g opacity="${S.fold[v.id]?.35:1}"><circle cx="${X(i)}" cy="${q}" r="10.5" fill="${C(on?"sun":"bg")}" stroke="${C(on?"sun":"muted")}" stroke-width="1.5"/><text x="${X(i)}" y="${q+4}" fill="${C(on?"ink":"muted")}">${num(v)}</text><rect class="hit" data-v="${v.id}" x="${CX*i}" y="${q-RY/2}" width="${CX}" height="${RY}"/></g>`})});g.innerHTML=o}
 $("g").addEventListener("click",e=>{const v=e.target.dataset&&e.target.dataset.v;if(v)choose(v)});
-function paint(){const p=P[pi],v=V(pi);paintSpeed(v);$("tag").textContent=p.id+" "+p.title+(p["안"].length>1&&!fixed(p)?"  ·  "+v.title:"");$("pz").hidden=!paused;$("play").textContent=paused?"▶ 재생":"■ 멈춤";
-  $("loop").textContent=loop?"전체 재생":"이 비트만";$("loop").className=loop?"all":"";const k=S.link[lk(pi)],L=$("link");L.disabled=!pi;L.className=k||"";L.textContent=!pi?"앞 이음":k==="good"?"앞 이음 좋음":k==="bad"?"앞 이음 별로":"앞 이음?";$("fold").textContent=S.fold[v.id]?"다시 꺼내기":"접기";const F=fixed(p);$("fold").disabled=p["안"].length<2||!!F;$("fix").textContent=F?"확정 풀기":"확정";$("fix").className=F?"on":"";$("go").disabled=!!F;$("mixb").disabled=!!F||live(p).filter(a=>a.clips[0].k==="v").length<2;
-  const sig=p.id+v.id+JSON.stringify([S.fold,S.fix,S.speed]);if(sig!==gsig){gsig=sig;const s=$("vs");s.innerHTML="";(F?[F]:p["안"]).forEach(a=>{const b=document.createElement("button");b.type="button";b.className=(a===v?"on":"")+(S.fold[a.id]?" fold":"");const i=document.createElement("span");i.className="i";i.style.backgroundImage=`url("${a.t}")`;const t=document.createElement("b");t.textContent=(F?"":num(a)+" ")+a.title+" "+dur(a).toFixed(1)+"초";b.append(i,t);if(a.note)b.title=a.note;b.onclick=()=>choose(a.id);s.append(b)});
+function paint(){paintNote();const p=P[pi],v=V(pi);if(mt&&(!v.cuts||fixed(p)))shut();paintSpeed(v);$("ef").textContent="이 칸은 "+epo(p)+"화 ▾";$("tag").textContent=p.id+" "+p.title+(p["안"].length>1&&!fixed(p)?"  ·  "+v.title:"");$("pz").hidden=!paused;$("play").textContent=paused?"▶ 재생":"■ 멈춤";
+  $("loop").textContent=loop?"전체 재생":"이 비트만";$("loop").className=loop?"all":"";const k=S.link[lk(pi)],L=$("link");L.disabled=!pi;L.className=k||"";L.textContent=!pi?"앞 이음":k==="good"?"앞 이음 좋음":k==="bad"?"앞 이음 별로":"앞 이음?";$("fold").textContent=S.fold[v.id]?"다시 꺼내기":"접기";const F=fixed(p);$("fold").disabled=p["안"].length<2||!!F;$("fix").textContent=F?"확정 풀기":"확정";$("fix").className=F?"on":"";$("go").disabled=!!F;$("go").textContent=v.cuts?"컷 재료":"딸깍";$("mixb").disabled=!!F||!!v.cuts||live(p).filter(a=>!a.cuts&&a.clips[0].k==="v").length<2;
+  if(mt)return paintMat();const sig=p.id+v.id+JSON.stringify([S.fold,S.fix,S.speed,S.cuts]);if(sig!==gsig){gsig=sig;const s=$("vs");s.innerHTML="";(F?[F]:p["안"]).forEach(a=>{const b=document.createElement("button");b.type="button";b.className=(a===v?"on":"")+(S.fold[a.id]?" fold":"");const i=document.createElement("span");i.className="i";i.style.backgroundImage=`url("${a.t}")`;const t=document.createElement("b");t.textContent=(F?"":num(a)+" ")+a.title+" "+dur(a).toFixed(1)+"초";b.append(i,t);if(a.note)b.title=a.note;b.onclick=()=>choose(a.id);s.append(b)});
     const m=document.createElement("button");m.type="button";m.className="add";m.textContent="＋ 사진 더";m.onclick=()=>ask("사진");if(!F)s.append(m);const on=s.querySelector(".on");if(on)s.scrollLeft=on.offsetLeft-s.offsetLeft-(s.clientWidth-on.offsetWidth)/2}
-  grid();const w=$("gw");w.scrollLeft=CX*pi+CX/2-w.clientWidth/2;const j=fixed(P[pi])?0:P[pi]["안"].indexOf(V(pi));w.scrollTop=j?TOP+RY*(j+.3)-(w.clientHeight-66):0}
+  grid();const w=$("gw"),at=p.id+v.id+P.length+w.clientWidth;if(at===gat||performance.now()<hold)return;gat=at;w.scrollLeft=CX*pi+CX/2-w.clientWidth/2;const j=fixed(P[pi])?0:P[pi]["안"].indexOf(V(pi));w.scrollTop=j?TOP+RY*(j+.3)-(w.clientHeight-66):0}
 
 // ── 속도: 지금 보고 있는 안에만. 고르면 바로 바뀌고 그 안에 남는다 ──
-SP.forEach(x=>{const b=document.createElement("button");b.type="button";b.dataset.x=x;b.textContent=x+"배";b.onclick=()=>{const v=V(pi);if(x===1)delete S.speed[v.id];else S.speed[v.id]=x;put("speed/"+v.id,{v:x===1?0:x,at:Date.now()});paused=false;enter(pi)};$("ss").append(b)});
+SP.forEach(x=>{const b=document.createElement("button");b.type="button";b.dataset.x=x;b.textContent=x+"배";b.onclick=()=>{const v=V(pi);if(x===1)delete S.speed[v.id];else S.speed[v.id]=x;put("speed/"+v.id,{v:x===1?0:x,at:Date.now()});wake();enter(pi)};$("ss").append(b)});
 function paintSpeed(v){const x=sp(v),b=$("sv");b.textContent=x+"배";b.className=x===1?"":"on";b.setAttribute("aria-label","이 컷 속도 "+x+"배");[...$("ss").children].forEach(c=>{c.className=+c.dataset.x===x?"on":"";c.setAttribute("aria-pressed",+c.dataset.x===x)})}
-$("sv").onclick=()=>{const o=$("ss").hidden;$("ss").hidden=!o;$("sv").setAttribute("aria-expanded",o)};["sv","ss"].forEach(i=>$(i).addEventListener("pointerdown",e=>e.stopPropagation()));      // 화면 손짓과 섞이지 않게
+$("sv").onclick=()=>{const o=$("ss").hidden;$("ss").hidden=!o;$("sv").setAttribute("aria-expanded",o)};["sv","ss","nb","ns"].forEach(i=>$(i).addEventListener("pointerdown",e=>e.stopPropagation()));      // 화면 손짓과 섞이지 않게
+
+// ── 컷 재료: 컷을 고르면 거기서부터 틀고, 재료를 누르면 그 재료로 갈아 끼운다 ──
+const KO=m=>(m.k==="v"?"영상":"그림")+m.id.slice(1),now=()=>V(pi).cuts.find(c=>c.id===sc)||V(pi).cuts[0];
+function edit(f,go){const v=V(pi),d=JSON.parse(JSON.stringify(cd(v)));f(d);S.cuts[v.id]=d;put("cuts/"+v.id,Object.assign({at:Date.now()},d));if(go)jump();else paint()}
+function jump(){const i=V(pi).clips.findIndex(c=>c.cut===sc);run++;paint();if(i>=0){paused=false;paint();start(i,run)}else start(Math.min(ci,V(pi).clips.length-1),run)}
+function pickCut(id){sc=id;const d=cd(V(pi));tab=mat(now(),d).k;if(d.off[id]){paint();return flash("뺀 컷이에요. 다듬기에서 되살릴 수 있어요.")}jump()}
+function shut(){mt=false;document.querySelector(".app").classList.remove("mt");gsig=""}
+function openMat(){mt=true;document.querySelector(".app").classList.add("mt");sc=cur&&cur.cut||V(pi).cuts[0].id;tab=mat(now(),cd(V(pi))).k;paint();mid($("cl"))}
+const mid=s=>{const on=s.querySelector(".sel")||s.querySelector(".on");if(on)s.scrollLeft=on.offsetLeft-s.offsetLeft-(s.clientWidth-on.offsetWidth)/2};
+const card=(t,txt,cls,f)=>{const b=document.createElement("button"),i=document.createElement("span"),x=document.createElement("b");b.type="button";b.className=cls;i.className="i";i.style.backgroundImage=`url("${t}")`;x.textContent=txt;b.append(i,x);b.onclick=f;return b};
+function mark(){[...$("cl").children].forEach(b=>b.classList.toggle("now",!!cur&&b.dataset.c===cur.cut))}
+let msig="",lsc="";function paintMat(){paintNote();const v=V(pi),d=cd(v),c=now(),u=mat(c,d);$("tag").textContent=c.title+"  ·  "+KO(u);$("mp").textContent=paused?"▶":"■";$("mp").setAttribute("aria-label",paused?"재생":"멈춤");
+  const L=c.mats.filter(m=>m.k===tab),n=k=>c.mats.filter(m=>m.k===k&&!d.drop[m.id]).length;$("tg").textContent="그림재료 "+n("i");$("tv").textContent="영상재료 "+n("v");$("tg").className=tab==="i"?"on":"";$("tv").className=tab==="v"?"on":"";
+  const same=u.k===tab;$("mk").textContent=d.keep[u.id]?"킵했어요":"킵";$("mk").className=d.keep[u.id]&&same?"on":"";$("mk").disabled=!same;$("md").disabled=!same||c.mats.filter(m=>!d.drop[m.id]).length<2;$("mgo").textContent=u.k==="v"?"다시 뽑기":"움직이기";$("mgo").disabled=u.k==="v"&&!u.from;
+  const g=JSON.stringify([v.id,sc,tab,S.cuts[v.id],v.cuts.map(k=>nst(S.notes[P[pi].id+"."+k.id]))]);if(g===msig)return;msig=g;const a=$("cl"),x=a.scrollLeft;a.innerHTML="";row(v,d).forEach(k=>{const m=mat(k,d),q=clip(k,m,d),b=card(m.t,k.title,(k.id===sc?"sel ":"")+(d.off[k.id]?"off":"")+dot(nst(S.notes[P[pi].id+"."+k.id])),()=>pickCut(k.id));b.dataset.c=k.id;const s=document.createElement("b");s.style.color=m.k==="v"?"var(--good)":"var(--muted)";s.textContent=(m.k==="v"?"영상 ":"그림 ")+ln(q).toFixed(1)+"초";b.append(s);a.append(b)});a.scrollLeft=x;mark();if(lsc!==sc){lsc=sc;mid(a)}
+  const l=$("ml");l.innerHTML="";[...L.filter(m=>!d.drop[m.id]),...L.filter(m=>d.drop[m.id])].forEach(m=>l.append(card(m.t,KO(m)+(d.keep[m.id]?" 킵":d.drop[m.id]?" 뺌":"")+" "+m.title,(m===u?"on ":"")+(d.drop[m.id]?"off ":"")+(d.keep[m.id]?"kp":""),()=>{if(d.drop[m.id])flash("다시 꺼냈어요");edit(o=>{delete o.drop[m.id];o.use[c.id]=m.id},true)})));
+  if(tab==="i"){const b=document.createElement("button");b.type="button";b.className="add";b.textContent="＋ 그림 더";b.onclick=()=>ask("그림재료");l.append(b)}else if(!L.length){const p=document.createElement("p");p.className="hint";p.textContent="아직 영상이 없어요. 그림을 고르고 움직이기를 누르면 뽑아요.";l.append(p)}mid(l)}
+const turn=k=>{tab=k;paint()},hop=n=>{const v=V(pi),d=cd(v),o=row(v,d).filter(c=>!d.off[c.id]),k=o[o.findIndex(c=>c.id===sc)+n];if(k){pickCut(k.id);mid($("cl"))}},swap=n=>{const c=now(),d=cd(V(pi)),u=mat(c,d),l=c.mats.filter(m=>m.k===u.k&&!d.drop[m.id]);if(l.length>1){tab=u.k;edit(o=>{o.use[c.id]=l[(l.indexOf(u)+n+l.length)%l.length].id},true)}};
+$("tg").onclick=()=>turn("i");$("tv").onclick=()=>turn("v");$("mx").onclick=()=>{shut();paint()};$("mp").onclick=()=>{paused=!paused;if(paused)W[vo].pause();paint()};
+$("mk").onclick=()=>{const m=mat(now(),cd(V(pi)));edit(o=>{if(o.keep[m.id])delete o.keep[m.id];else o.keep[m.id]=true})};
+$("md").onclick=()=>{const c=now(),m=mat(c,cd(V(pi)));edit(o=>{o.drop[m.id]=true;delete o.keep[m.id];delete o.use[c.id]},true);tab=mat(c,cd(V(pi))).k;paint()};
+$("mgo").onclick=()=>ask("움직이기");
+// 다듬기: 길이 · 시작 · 빠르기 · 순서
+function trim(){const v=V(pi),d=cd(v),c=now(),m=mat(c,d),q=clip(c,m,d),R=$("sdr");$("sdt").textContent=c.title+" · "+KO(m);R.innerHTML="";const st=(n,val,f,lo,hi)=>{const r=document.createElement("div"),t=document.createElement("span"),o=document.createElement("output");r.className="st";t.textContent=n;o.textContent=val;const b=(x,s,off)=>{const e=document.createElement("button");e.type="button";e.textContent=s;e.disabled=off;e.setAttribute("aria-label",n+(x<0?" 줄이기":" 늘리기"));e.onclick=()=>{f(x);trim()};return e};r.append(t,b(-1,"−",lo),o,b(1,"＋",hi));R.append(r)};
+  const V5=x=>Math.round(x*2)/2;if(m.k==="i")st("길이",q.sec.toFixed(1)+"초",x=>edit(o=>{o.len[m.id]=V5(q.sec+x*.5)},true),q.sec<=.5,q.sec>=12);
+  else{const top=m.sec-q.s;st("시작",q.s.toFixed(1)+"초",x=>edit(o=>{o.from[m.id]=Math.max(0,V5(q.s+x*.5))},true),q.s<=0,top<=1);st("길이",q.sec.toFixed(1)+"초",x=>edit(o=>{const n=x<0?Math.ceil(q.sec*2-1.01)/2:q.sec+.5;if(n>=top)delete o.len[m.id];else o.len[m.id]=Math.max(.5,n)},true),q.sec<=.5,q.sec>=top-.01);const i=SP.indexOf(q.q);st("빠르기",q.q+"배",x=>edit(o=>{o.rate[m.id]=SP[i+x]},true),i<=0,i>=SP.length-1)}
+  const o=row(v,d).map(x=>x.id),i=o.indexOf(c.id);$("ml1").disabled=i<=0;$("ml2").disabled=i>=o.length-1;const mv=n=>{edit(e=>{const l=o.slice();l.splice(i,1);l.splice(i+n,0,c.id);e.order=l},true);mid($("cl"));trim()};$("ml1").onclick=()=>mv(-1);$("ml2").onclick=()=>mv(1);
+  const f=!!d.off[c.id];$("mo").textContent=f?"컷 되살리기":"컷 빼기";$("mo").disabled=!f&&v.clips.length<2;$("mo").onclick=()=>{edit(e=>{if(f)delete e.off[c.id];else e.off[c.id]=true},true);trim()}}
+$("me").onclick=()=>{trim();$("sd").hidden=false};$("sdx").onclick=()=>$("sd").hidden=true;
 
 // ── 손짓: 옆 = 안, 위아래 = 비트, 톡 = 멈춤 ──
 const st=$("stage"),mv=$("mv");let d=null;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -132,10 +213,15 @@ const step=n=>{const l=live(P[pi]),k=l.indexOf(V(pi)),m=l[((k<0?0:k)+n+l.length)
 st.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,ax:""};st.setPointerCapture(e.pointerId);mv.style.transition="none"});
 st.addEventListener("pointermove",e=>{if(!d)return;const x=e.clientX-d.x,y=e.clientY-d.y;if(!d.ax&&Math.hypot(x,y)>9)d.ax=Math.abs(x)>Math.abs(y)?"x":"y";if(d.ax)mv.style.transform=d.ax==="x"?`translateX(${live(P[pi]).length>1?x:x*.2}px)`:`translateY(${y*.5}px)`});
 const up=e=>{if(!d)return;const x=e.clientX-d.x,y=e.clientY-d.y,a=d.ax;d=null;const back=()=>{mv.style.transition=calm?"none":"transform .16s";mv.style.transform=""};
-  if(!a){paused=!paused;if(paused)W[vo].pause();if(!paused&&pi===P.length-1&&ci===V(pi).clips.length-1&&clk>=cur.sec-.06)enter(0);paint();return back()}
-  if(e.type==="pointercancel")return back();if(a==="x"&&Math.abs(x)>44)step(x<0?1:-1);else if(a==="y"&&Math.abs(y)>40){paused=false;enter(pi+(y<0?1:-1))}back()};
+  if(!a){if(paused)wake();else{paused=true;W[vo].pause()}if(!paused&&!mt&&!loop&&ci===V(pi).clips.length-1&&clk>=cur.sec-.06)enter(pi);paint();return back()}
+  if(e.type==="pointercancel")return back();if(mt){if(a==="x"&&Math.abs(x)>44)swap(x<0?1:-1);else if(a==="y"&&Math.abs(y)>40)hop(y<0?1:-1);return back()}if(a==="x"&&Math.abs(x)>44)step(x<0?1:-1);else if(a==="y"&&Math.abs(y)>40){wake();enter(pi+(y<0?1:-1))}back()};
 st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
-addEventListener("keydown",e=>{if(/TEXTAREA|SELECT|INPUT|BUTTON/.test(e.target.tagName))return;const k=e.key;if(k==="ArrowRight")step(1);else if(k==="ArrowLeft")step(-1);else if(k==="ArrowDown")enter(pi+1);else if(k==="ArrowUp")enter(pi-1);else if(k===" ")$("play").click();else return;e.preventDefault()});
+addEventListener("keydown",e=>{if(/TEXTAREA|SELECT|INPUT|BUTTON/.test(e.target.tagName))return;const k=e.key;if(mt){if(k==="ArrowRight")swap(1);else if(k==="ArrowLeft")swap(-1);else if(k==="ArrowDown")hop(1);else if(k==="ArrowUp")hop(-1);else if(k===" ")$("mp").click();else return;return e.preventDefault()}if(k==="ArrowRight")step(1);else if(k==="ArrowLeft")step(-1);else if(k==="ArrowDown")enter(pi+1);else if(k==="ArrowUp")enter(pi-1);else if(k===" ")$("play").click();else return;e.preventDefault()});
+
+// ── PC 휠: 옆으로 긴 줄 위에서 굴리면 옆으로. 격자는 아래에 안이 더 있으면 세로로, 맨 위 그림 줄에서는 늘 옆으로 ──
+const wide=e=>e.scrollWidth>e.clientWidth+1,browse=()=>{hold=performance.now()+4000};
+["gw","vs","cl","ml","et","nc"].forEach(i=>$(i).addEventListener("wheel",e=>{const w=$(i);if(i==="gw")browse();if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!wide(w))return;if(i==="gw"&&w.scrollHeight>w.clientHeight+1&&!e.target.closest("#gh"))return;w.scrollLeft+=e.deltaY*(e.deltaMode===1?30:e.deltaMode===2?w.clientWidth:1);e.preventDefault()},{passive:false}));
+["pointerdown","touchmove"].forEach(k=>$("gw").addEventListener(k,browse,{passive:true}));head.addEventListener("click",()=>{hold=0},true);$("g").addEventListener("click",()=>{hold=0},true);
 
 // ── 부탁: 사진(코덱스) · 애니메(비두, 크레딧) · 조합(편집) ──
 const CR=80;let what="",mate="";      // CR = 애니메 하나(720p 상위 모델 4초)의 크레딧
@@ -143,36 +229,57 @@ function ask(k){const p=P[pi],v=V(pi);what=k;mate="";paused=true;W[vo].pause();p
   $("sad").textContent=k==="사진"?"새 구도의 사진을 뽑아요. 크레딧은 안 써요.":k==="조합"?"「"+v.title+"」 다음에 이어질 것을 골라 주세요. 편집이라 크레딧은 안 써요.":"「"+v.title+"」"+(v.clips[0].k==="v"?"처럼":" 사진으로")+" 애니메를 뽑아요.";
   $("memo").placeholder=k==="조합"?"어떻게 이을까요? 비워 두면 얼굴로 줌인했다가 줌아웃":"바라는 점(비워도 돼요)";
   const n=$("n");n.innerHTML="";(k==="사진"?[4,8]:[1,2,4]).forEach(x=>n.add(new Option(x+"개",x)));n.value=k==="사진"?4:2;n.parentNode.hidden=k==="조합";
-  const t=$("two");t.innerHTML="";t.hidden=k!=="조합";if(k==="조합")live(p).filter(a=>a!==v&&a.clips[0].k==="v").forEach(a=>{const b=document.createElement("button"),i=document.createElement("span"),x=document.createElement("b");b.type="button";i.className="i";i.style.backgroundImage=`url("${a.t}")`;x.textContent=num(a)+" "+a.title;b.append(i,x);b.onclick=()=>{mate=a.id;[...t.children].forEach(c=>c.classList.toggle("on",c===b));label()};t.append(b)});
+  const t=$("two");t.innerHTML="";t.hidden=k!=="조합";if(k==="조합")live(p).filter(a=>a!==v&&!a.cuts&&a.clips[0].k==="v").forEach(a=>{const b=document.createElement("button"),i=document.createElement("span"),x=document.createElement("b");b.type="button";i.className="i";i.style.backgroundImage=`url("${a.t}")`;x.textContent=num(a)+" "+a.title;b.append(i,x);b.onclick=()=>{mate=a.id;[...t.children].forEach(c=>c.classList.toggle("on",c===b));label()};t.append(b)});
+  if(k==="움직이기"||k==="그림재료"){const c=now(),m=mat(c,cd(v)),mo=k==="움직이기",pic=m.k==="v"?m.from:m.id;$("sat").textContent=c.title+" · "+(mo?(m.k==="v"?"다시 뽑기":"움직이기"):"그림 더 뽑기");$("sad").textContent=mo?"그림"+pic.slice(1)+"을 움직여요. 다 되면 이 컷의 영상재료에 들어와요.":"이 컷의 그림재료를 더 뽑아요. 크레딧은 안 써요.";
+    if(mo){n.innerHTML="";[2,3,4,6].forEach(x=>n.add(new Option(x+"초",x)));const w=ln(clip(c,m,cd(v)));n.value=[2,3,4,6].find(x=>x>=w-.1)||6}else{n.innerHTML="";[4,8].forEach(x=>n.add(new Option(x+"개",x)))}}
   label();$("sa").hidden=false}
-const label=()=>{const b=$("sas"),n=+$("n").value;b.textContent=what==="애니메"?n+"개 뽑기 · "+n*CR+"크레딧":what==="조합"?"이어 주세요":n+"개 뽑기";b.disabled=what==="조합"&&!mate};
-$("n").onchange=label;$("go").onclick=()=>ask("애니메");$("mixb").onclick=()=>{if(V(pi).clips[0].k!=="v")return flash("앞에 올 애니메를 먼저 고른 다음 조합을 눌러 주세요");ask("조합")};
+const label=()=>{const b=$("sas"),n=+$("n").value;b.textContent=what==="움직이기"?"움직이기 · "+n*CR/4+"크레딧":what==="애니메"?n+"개 뽑기 · "+n*CR+"크레딧":what==="조합"?"이어 주세요":n+"개 뽑기";b.disabled=what==="조합"&&!mate};
+$("n").onchange=label;$("go").onclick=()=>V(pi).cuts?openMat():ask("애니메");$("mixb").onclick=()=>{if(V(pi).clips[0].k!=="v")return flash("앞에 올 애니메를 먼저 고른 다음 조합을 눌러 주세요");ask("조합")};
+
+// ── 지시: 비트마다(컷 줄이면 컷마다도) 적어 두면 저절로 남고(db notes/<자리> · notes/<자리>.<컷>), 한 번에 모아 보낸다. 크레딧은 여기서 승인되지 않는다 ──
+const nst=n=>!n||!n.text?"":n.done?"re":n.sent?"se":"dr",NS={dr:"안 보냄",se:"보냄",re:"답 왔어요"},nAll=id=>{const l=Object.keys(S.notes).filter(k=>k===id||k.startsWith(id+".")).map(k=>nst(S.notes[k]));return["dr","re","se"].find(x=>l.includes(x))||""},dot=s=>s?" n "+s:"";
+const draft=()=>Object.keys(S.notes).filter(k=>nst(S.notes[k])==="dr"&&spot(k)),nkey=()=>P[pi].id+(mt?"."+now().id:""),spot=k=>{const[a,c]=k.split("."),p=here().find(x=>x.id===a);if(!p)return null;let u=null;if(c)p["안"].forEach(v=>(v.cuts||[]).forEach(x=>{if(x.id===c)u=x}));return{p,u,name:p.id+" "+(u?u.title:p.title)}};
+let nk="",nT=0,nD=new Set(),nS=false;
+function paintNote(){const n=S.notes[nkey()],s=nst(n),d=draft().length;$("nb").className="nt "+s;$("nb").textContent=s?"✎ "+(s==="re"?"답: "+(n.reply||"다 했어요"):n.text):"✎ 지시";$("ns").hidden=!d;$("ns").textContent="보내기 "+d}
+function saveNote(){clearTimeout(nT);nT=0;if(!nk||!nD.has(nk))return;const k=nk;nD.delete(k);const n=S.notes[k];keep();if(!db)return;(n?db.doc("notes/"+k).set(n):db.doc("notes/"+k).delete()).catch(()=>{$("nh").textContent="저장하지 못했어요. 한 글자라도 고치면 다시 저장해요."})}
+function openNote(k){saveNote();nk=k;const x=spot(k),n=S.notes[k],s=nst(n),v=V(pi);if(!paused){paused=true;W[vo].pause()}paint();$("snt").textContent=x.name+" · 지시";$("nx").value=n?n.text:"";$("nr").hidden=!(n&&n.reply);$("nr").textContent=n&&n.reply?"클로드: "+n.reply:"";$("nh").textContent=s==="se"?"보낸 지시예요. 고치면 다시 보낼 수 있어요.":"적으면 저절로 저장돼요. 영상을 새로 뽑아야 하면 크레딧부터 물어볼게요.";
+  const c=$("nc");c.innerHTML="";c.hidden=!v.cuts;if(v.cuts)[[P[pi].id,"칸 전체"],...row(v,cd(v)).map(u=>[P[pi].id+"."+u.id,u.title])].forEach(([i,t])=>{const b=document.createElement("button");b.type="button";b.textContent=(nst(S.notes[i])?"● ":"")+t;b.className=i===k?"on":"";b.onclick=()=>openNote(i);c.append(b)});listNotes();$("sn").hidden=false}
+function listNotes(){const l=$("nl"),d=draft().length,O=ALL.map(p=>p.id);l.innerHTML="";Object.keys(S.notes).filter(k=>k!==nk&&nst(S.notes[k])&&spot(k)).sort((a,b)=>O.indexOf(a.split(".")[0])-O.indexOf(b.split(".")[0])).forEach(k=>{const n=S.notes[k],b=document.createElement("button"),t=document.createElement("span"),e=document.createElement("em");b.type="button";b.className=nst(n);t.textContent=spot(k).name+": "+n.text;e.textContent=NS[nst(n)];b.append(t,e);b.onclick=()=>go2(k);l.append(b)});$("ng").disabled=!d||nS;$("ng").textContent=d?"클로드에게 보내기 · "+d+"개":"보낼 지시가 없어요"}
+function go2(k){saveNote();const p=spot(k).p,e=epo(p);if(mt)shut();if(e!==S.tab){S.tab=e;sift();keep()}paused=true;enter(P.indexOf(p));openNote(k)}
+function shutNote(){saveNote();$("sn").hidden=true;nk="";paint()}
+$("nx").oninput=()=>{const x=$("nx").value.trim(),v=V(pi);nD.add(nk);if(x){const[a,c]=nk.split(".");S.notes[nk]=Object.assign({"자리":a,from:v.id,text:x,at:Date.now(),sent:0,done:false},c?{"컷":c}:{})}else delete S.notes[nk];clearTimeout(nT);nT=setTimeout(saveNote,500);listNotes();paintNote()};
+$("nb").onclick=()=>openNote(nkey());$("ns").onclick=()=>openNote(nkey());$("nz").onclick=shutNote;addEventListener("pagehide",saveNote);
+$("ng").onclick=async()=>{if(nS)return;saveNote();const l=draft();if(!l.length)return;if(!db){$("nh").textContent="여기서는 보낼 수 없어요.";return}nS=true;$("ng").disabled=true;const at=Date.now();
+  try{for(const k of l){const n=Object.assign({},S.notes[k],{sent:at,stamp:DATA.stamp});await db.doc("notes/"+k).set(n);S.notes[k]=n}}catch(e){nS=false;listNotes();$("nh").textContent="다 보내지 못했어요. 다시 눌러 주세요.";return}
+  let ping=false;if(cm&&can)try{await cm.sendToClaude({anchor:await cm.anchorFor($("stage")),text:"[격자 보내기] "+DATA.name+" · 판본 "+DATA.stamp+" · 지시 "+l.length+"개\n"+l.slice(0,12).map(k=>"- "+spot(k).name+" ("+S.notes[k].from+"): "+S.notes[k].text.slice(0,160)).join("\n")+"\n※ 전체 내용은 db 「notes/」 에서 done 이 false 이고 sent 가 있는 것"});ping=true}catch(e){}
+  nS=false;keep();gsig="";paint();listNotes();$("nh").textContent=ping?"보냈어요. 다 되면 여기에 답이 달려요.":"저장했어요. 클로드에게 「격자 확인」이라고 말해 주세요."};
 
 // ── 버튼 ──
-$("play").onclick=()=>{if(paused&&!loop&&pi===P.length-1&&ci===V(pi).clips.length-1&&clk>=cur.sec-.06){paused=false;return enter(0)}paused=!paused;if(paused)W[vo].pause();paint()};
-$("loop").onclick=()=>{paused=false;loop=!loop;loop?paint():enter(0)};      // 버튼에는 누르면 될 일을 적는다. 전체 재생 = 처음부터 쭉
+$("play").onclick=()=>{one=false;if(paused&&!loop&&pi===P.length-1&&ci===V(pi).clips.length-1&&clk>=cur.sec-.06){paused=false;return enter(0)}paused=!paused;if(paused)W[vo].pause();paint()};
+$("loop").onclick=()=>{one=false;paused=false;loop=!loop;loop?paint():enter(0)};      // 버튼에는 누르면 될 일을 적는다. 전체 재생 = 처음부터 쭉
 $("link").onclick=()=>{const k=lk(pi),o={"":"good",good:"bad",bad:""}[S.link[k]||""];if(o)S.link[k]=o;else delete S.link[k];put("links/"+k,{v:o,at:Date.now()});paint()};
 $("fix").onclick=()=>{const p=P[pi],f=fixed(p);if(f){S.pick[p.id]=f.id;delete S.fix[p.id]}else S.fix[p.id]=V(pi).id;put("fix/"+p.id,{v:f?"":S.fix[p.id],at:Date.now()});paint()};
 $("fold").onclick=()=>{const v=V(pi),f=!S.fold[v.id];if(f)S.fold[v.id]=true;else delete S.fold[v.id];put("folds/"+v.id,{v:f,at:Date.now()});gsig="";if(f){const l=live(P[pi]);if(l[0]&&!S.fold[l[0].id])return choose(l[0].id)}paint()};
 function mix(){let best=null;for(let t=0;t<60;t++){const k={};let bad=0,pv=null;P.forEach(p=>{const l=live(p),v=l[Math.random()*l.length|0];k[p.id]=v.id;if(pv&&S.link[pv+"~"+v.id]==="bad")bad++;pv=v.id});if(!best||bad<best.bad)best={k,bad};if(!bad&&JSON.stringify(k)!==JSON.stringify(S.pick))break}return best.k}      // 접은 안은 빼고, 별로라고 한 이음은 피한다
-$("rnd").onclick=()=>{$("sp").hidden=true;S.pick=mix();put("pick/now",{pick:S.pick,at:Date.now()});loop=false;paused=false;const f=P.findIndex(p=>live(p).length>1);enter(Math.max(0,f))};
+$("rnd").onclick=()=>{$("sp").hidden=true;S.pick=Object.assign({},S.pick,mix());put("pick/now",{pick:S.pick,at:Date.now(),by:ME});loop=one=false;paused=false;const f=P.findIndex(p=>live(p).length>1);enter(Math.max(0,f))};
 const total=k=>P.reduce((a,p)=>{const x=VA[k[p.id]];return a+dur(fixed(p)||x&&x.v||p["안"][0])},0);
-function paintPaths(){const b=$("pl");b.innerHTML="";const ks=Object.keys(S.paths).sort((a,c)=>S.paths[c].at-S.paths[a].at);if(!ks.length){const p=document.createElement("p");p.className="hint";p.textContent="아직 없어요.";b.append(p)}ks.forEach(k=>{const p=S.paths[k],r=document.createElement("div"),a=document.createElement("button"),x=document.createElement("button");a.type=x.type="button";a.textContent=p.name+" · "+total(p.pick).toFixed(0)+"초";a.onclick=()=>{S.pick=Object.assign({},p.pick);put("pick/now",{pick:S.pick,at:Date.now()});$("sp").hidden=true;loop=false;paused=false;enter(0)};x.textContent="빼기";x.onclick=async()=>{delete S.paths[k];keep();if(db)await db.doc("paths/"+k).delete().catch(()=>{});paintPaths()};r.append(a,x);b.append(r)})}
+function paintPaths(){const b=$("pl");b.innerHTML="";const ks=Object.keys(S.paths).sort((a,c)=>S.paths[c].at-S.paths[a].at);if(!ks.length){const p=document.createElement("p");p.className="hint";p.textContent="아직 없어요.";b.append(p)}ks.forEach(k=>{const p=S.paths[k],r=document.createElement("div"),a=document.createElement("button"),x=document.createElement("button");a.type=x.type="button";a.textContent=(p["화"]&&p["화"]!==S.tab?p["화"]+"화 ":"")+p.name+" · "+total(p.pick).toFixed(0)+"초";a.onclick=()=>{S.pick=Object.assign({},S.pick,p.pick);put("pick/now",{pick:S.pick,at:Date.now(),by:ME});$("sp").hidden=true;loop=false;paused=false;if(p["화"]&&p["화"]!==S.tab&&eps().includes(p["화"])){S.tab=p["화"];sift();keep()}enter(0)};x.textContent="빼기";x.onclick=async()=>{delete S.paths[k];keep();if(db)await db.doc("paths/"+k).delete().catch(()=>{});paintPaths()};r.append(a,x);b.append(r)})}
 $("paths").onclick=()=>{paintPaths();$("sp").hidden=false};$("spx").onclick=()=>$("sp").hidden=true;$("sax").onclick=()=>$("sa").hidden=true;
-["sa","sp"].forEach(i=>$(i).addEventListener("click",e=>{if(e.target===$(i))$(i).hidden=true}));
-$("sps").onclick=()=>{const k="p"+Date.now().toString(36),pick={};P.forEach((p,i)=>pick[p.id]=V(i).id);const nm="길 "+(Object.keys(S.paths).length+1)+" ("+P.filter(p=>p["안"].length>1).slice(-4).map(p=>p.id+"-"+num(VA[pick[p.id]].v)).join(" ")+")";S.paths[k]={name:nm,pick,at:Date.now()};put("paths/"+k,S.paths[k]);paintPaths()};
+["sa","sp","sd","se"].forEach(i=>$(i).addEventListener("click",e=>{if(e.target===$(i))$(i).hidden=true}));$("sn").addEventListener("click",e=>{if(e.target===$("sn"))shutNote()});
+$("sps").onclick=()=>{const k="p"+Date.now().toString(36),pick={};P.forEach((p,i)=>pick[p.id]=V(i).id);const nm="길 "+(Object.keys(S.paths).length+1)+" ("+P.filter(p=>p["안"].length>1).slice(-4).map(p=>p.id+"-"+num(VA[pick[p.id]].v)).join(" ")+")";S.paths[k]={name:nm,"화":S.tab,pick,at:Date.now()};put("paths/"+k,S.paths[k]);paintPaths()};
 $("sas").onclick=async()=>{const b=$("sas"),p=P[pi],n=what==="조합"?1:+$("n").value;if(!db){$("sah").textContent="여기서는 보낼 수 없어요.";return}b.disabled=true;let sent=false;
-  try{const id=p.id+"_"+Date.now().toString(36),o={kind:what,"자리":p.id,from:V(pi).id,memo:$("memo").value.trim(),n,stamp:DATA.stamp,sent:Date.now(),done:false};if(what==="조합")o.with=mate;if(what==="애니메")o.credit=n*CR;await db.doc("asks/"+id).set(o);sent=true;let ping=false;
-    if(cm&&can)try{await cm.sendToClaude({anchor:await cm.anchorFor($("stage")),text:"[격자 보내기] "+DATA.name+" · 판본 "+DATA.stamp+"\n"+p.id+" "+p.title+" · "+(what==="조합"?"조합 "+o.from+" → "+mate:what+" "+n+"개 ("+o.from+" 로"+(o.credit?", "+o.credit+"크레딧":"")+")")+"\n※ 내용은 db 「asks/"+id+"」 에 있음"});ping=true}catch(e){}
-    $("memo").value="";$("sah").textContent=ping?"보냈어요. 다 되면 이 비트에 후보가 늘어나요.":"저장했어요. 클로드에게 「격자 확인」이라고 말해 주세요."}catch(e){$("sah").textContent="보내지 못했어요. 다시 눌러 주세요."}
+  try{const id=p.id+"_"+Date.now().toString(36),o={kind:what,"자리":p.id,from:V(pi).id,memo:$("memo").value.trim(),n,stamp:DATA.stamp,sent:Date.now(),done:false};if(what==="조합")o.with=mate;if(what==="애니메")o.credit=n*CR;if(what==="움직이기"||what==="그림재료"){const c=now(),m=mat(c,cd(V(pi)));o.cut=c.id;if(what==="움직이기"){o["재료"]=m.k==="v"?m.from:m.id;o["초"]=n;o.n=1;o.credit=n*CR/4}}await db.doc("asks/"+id).set(o);sent=true;let ping=false;
+    if(cm&&can)try{await cm.sendToClaude({anchor:await cm.anchorFor($("stage")),text:"[격자 보내기] "+DATA.name+" · 판본 "+DATA.stamp+"\n"+p.id+" "+p.title+" · "+(what==="조합"?"조합 "+o.from+" → "+mate:o.cut?now().title+" "+(o["초"]?"그림"+o["재료"].slice(1)+" 움직이기 "+o["초"]+"초, "+o.credit+"크레딧":"그림 "+n+"개 더"):what+" "+n+"개 ("+o.from+" 로"+(o.credit?", "+o.credit+"크레딧":"")+")")+"\n※ 내용은 db 「asks/"+id+"」 에 있음"});ping=true}catch(e){}
+    $("memo").value="";$("sah").textContent=ping?"보냈어요. 다 되면 여기에 후보가 늘어나요.":"저장했어요. 클로드에게 「격자 확인」이라고 말해 주세요."}catch(e){$("sah").textContent="보내지 못했어요. 다시 눌러 주세요."}
   if(sent)b.textContent="보냈어요";else label()};      // 두 번 눌려 크레딧이 두 번 나가지 않게, 보낸 뒤에는 닫았다 열어야 다시 누를 수 있다
 
 // ── 저장: db(pick · paths · folds · links), 없으면 이 브라우저 ──
 const CL=window.claude&&window.claude.use?window.claude:{use:async()=>null};
-CL.use("db").then(x=>{db=x;if(!db)return;let first=true;
-  db.doc("pick/now").onSnapshot(s=>{if(first&&s.exists){first=false;const k=(s.data()||{}).pick||{};S.pick=Object.assign({},k);keep();enter(pi)}},()=>{});
+CL.use("db").then(x=>{db=x;if(!db)return;let first=true;      // 고른 길: 다른 곳(클로드 · 다른 기기)에서 바꾼 것도 바로 받는다. 안 받으면 다음에 누를 때 옛 길로 덮어쓴다
+  db.doc("pick/now").onSnapshot(s=>{const d=s.exists&&s.data();if(!d||!first&&d.by===ME)return;const f=first;first=false;S.pick=Object.assign({},d.pick);keep();if(f||V(pi).id!==pid)enter(pi);else paint()},()=>{});
   db.collection("paths").onSnapshot(s=>{S.paths={};s.docs.forEach(d=>S.paths[d.id]=d.data());keep();if(!$("sp").hidden)paintPaths()},()=>{});
-  const flags=(c,k)=>db.collection(c).onSnapshot(s=>{S[k]={};s.docs.forEach(d=>{const v=d.data().v;if(v)S[k][d.id]=v});keep();if(V(pi).id!==pid)enter(pi);else paint()},()=>{});flags("fix","fix");flags("folds","fold");flags("links","link");flags("speed","speed")}).catch(()=>{});
+  const flags=(c,k)=>db.collection(c).onSnapshot(s=>{S[k]={};s.docs.forEach(d=>{const v=d.data().v;if(v)S[k][d.id]=v});keep();if(V(pi).id!==pid)enter(pi);else paint()},()=>{});const sg=()=>{const v=V(pi);return v.cuts?JSON.stringify(v.clips.map(c=>[c.src,c.sec,c.s,c.q])):""};
+  db.collection("cuts").onSnapshot(s=>{const b=sg();S.cuts={};s.docs.forEach(d=>S.cuts[d.id]=d.data());keep();if(sg()!==b){run++;paint();start(Math.min(ci,V(pi).clips.length-1),run)}else paint()},()=>{});db.collection("notes").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());nD.forEach(k=>{if(S.notes[k])o[k]=S.notes[k];else delete o[k]});S.notes=o;keep();paint();if(!$("sn").hidden)listNotes()},()=>{});db.collection("ep").onSnapshot(s=>{S.ep={};s.docs.forEach(d=>{const v=d.data().v;if(v)S.ep[d.id]=v});keep();resift()},()=>{});db.collection("del").onSnapshot(s=>{S.del={};s.docs.forEach(d=>{if(d.data().v)S.del[d.id]=true});keep();resift();if(!un)undoOff();if(!$("se").hidden)listGone()},()=>{});flags("fix","fix");flags("folds","fold");flags("links","link");flags("speed","speed")}).catch(()=>{});
 CL.use("comments").then(c=>{cm=c;if(c)c.canSendToClaude().then(s=>can=s==="available").catch(()=>{})}).catch(()=>{});
-enter(0);requestAnimationFrame(tick);
+sift();undoOff();enter(0);requestAnimationFrame(tick);
 </script>
